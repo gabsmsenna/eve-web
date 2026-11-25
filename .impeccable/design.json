@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T21:10:51Z",
+  "title": "Sistema visual da Eve",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Fundo",
+        "tonalRamp": [
+          "oklch(15% 0.0022 261)",
+          "oklch(25% 0.0041 261)",
+          "oklch(38% 0.0055 261)",
+          "oklch(50% 0.0070 261)",
+          "oklch(62% 0.0074 261)",
+          "oklch(74% 0.0059 261)",
+          "oklch(85% 0.0041 261)",
+          "oklch(95% 0.0018 261)"
+        ]
+      },
+      "background-dark": {
+        "role": "neutral",
+        "displayName": "Fundo (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0097 262)",
+          "oklch(25% 0.0178 262)",
+          "oklch(38% 0.0242 262)",
+          "oklch(50% 0.0307 262)",
+          "oklch(62% 0.0323 262)",
+          "oklch(74% 0.0258 262)",
+          "oklch(85% 0.0178 262)",
+          "oklch(95% 0.0081 262)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Texto principal",
+        "tonalRamp": [
+          "oklch(15% 0.0125 259)",
+          "oklch(25% 0.0230 259)",
+          "oklch(38% 0.0313 259)",
+          "oklch(50% 0.0397 259)",
+          "oklch(62% 0.0418 259)",
+          "oklch(74% 0.0334 259)",
+          "oklch(85% 0.0230 259)",
+          "oklch(95% 0.0104 259)"
+        ]
+      },
+      "foreground-dark": {
+        "role": "neutral",
+        "displayName": "Texto principal (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0041 258)",
+          "oklch(25% 0.0075 258)",
+          "oklch(38% 0.0103 258)",
+          "oklch(50% 0.0130 258)",
+          "oklch(62% 0.0137 258)",
+          "oklch(74% 0.0109 258)",
+          "oklch(85% 0.0075 258)",
+          "oklch(95% 0.0034 258)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Cartão",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0)",
+          "oklch(25% 0.0000 0)",
+          "oklch(38% 0.0000 0)",
+          "oklch(50% 0.0000 0)",
+          "oklch(62% 0.0000 0)",
+          "oklch(74% 0.0000 0)",
+          "oklch(85% 0.0000 0)",
+          "oklch(95% 0.0000 0)"
+        ]
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Cartão (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0120 259)",
+          "oklch(25% 0.0220 259)",
+          "oklch(38% 0.0299 259)",
+          "oklch(50% 0.0379 259)",
+          "oklch(62% 0.0399 259)",
+          "oklch(74% 0.0319 259)",
+          "oklch(85% 0.0220 259)",
+          "oklch(95% 0.0100 259)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Superfície discreta",
+        "tonalRamp": [
+          "oklch(15% 0.0041 258)",
+          "oklch(25% 0.0076 258)",
+          "oklch(38% 0.0103 258)",
+          "oklch(50% 0.0130 258)",
+          "oklch(62% 0.0137 258)",
+          "oklch(74% 0.0110 258)",
+          "oklch(85% 0.0076 258)",
+          "oklch(95% 0.0034 258)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Superfície discreta (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0141 257)",
+          "oklch(25% 0.0258 257)",
+          "oklch(38% 0.0352 257)",
+          "oklch(50% 0.0446 257)",
+          "oklch(62% 0.0470 257)",
+          "oklch(74% 0.0376 257)",
+          "oklch(85% 0.0258 257)",
+          "oklch(95% 0.0117 257)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Texto auxiliar",
+        "tonalRamp": [
+          "oklch(15% 0.0142 258)",
+          "oklch(25% 0.0260 258)",
+          "oklch(38% 0.0355 258)",
+          "oklch(50% 0.0449 258)",
+          "oklch(62% 0.0473 258)",
+          "oklch(74% 0.0378 258)",
+          "oklch(85% 0.0260 258)",
+          "oklch(95% 0.0118 258)"
+        ]
+      },
+      "muted-foreground-dark": {
+        "role": "neutral",
+        "displayName": "Texto auxiliar (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0108 256)",
+          "oklch(25% 0.0198 256)",
+          "oklch(38% 0.0271 256)",
+          "oklch(50% 0.0343 256)",
+          "oklch(62% 0.0361 256)",
+          "oklch(74% 0.0289 256)",
+          "oklch(85% 0.0198 256)",
+          "oklch(95% 0.0090 256)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Rosa da Eve",
+        "tonalRamp": [
+          "oklch(15% 0.0460 358)",
+          "oklch(25% 0.0844 358)",
+          "oklch(38% 0.1151 358)",
+          "oklch(50% 0.1458 358)",
+          "oklch(62% 0.1534 358)",
+          "oklch(74% 0.1227 358)",
+          "oklch(85% 0.0844 358)",
+          "oklch(95% 0.0384 358)"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Rosa da Eve (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0300 353)",
+          "oklch(25% 0.0550 353)",
+          "oklch(38% 0.0750 353)",
+          "oklch(50% 0.0949 353)",
+          "oklch(62% 0.0999 353)",
+          "oklch(74% 0.0799 353)",
+          "oklch(85% 0.0550 353)",
+          "oklch(95% 0.0250 353)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "primary",
+        "displayName": "Texto sobre rosa",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0)",
+          "oklch(25% 0.0000 0)",
+          "oklch(38% 0.0000 0)",
+          "oklch(50% 0.0000 0)",
+          "oklch(62% 0.0000 0)",
+          "oklch(74% 0.0000 0)",
+          "oklch(85% 0.0000 0)",
+          "oklch(95% 0.0000 0)"
+        ]
+      },
+      "primary-foreground-dark": {
+        "role": "primary",
+        "displayName": "Texto sobre rosa (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0137 340)",
+          "oklch(25% 0.0251 340)",
+          "oklch(38% 0.0342 340)",
+          "oklch(50% 0.0434 340)",
+          "oklch(62% 0.0457 340)",
+          "oklch(74% 0.0365 340)",
+          "oklch(85% 0.0251 340)",
+          "oklch(95% 0.0114 340)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Superfície selecionada",
+        "tonalRamp": [
+          "oklch(15% 0.0065 219)",
+          "oklch(25% 0.0119 219)",
+          "oklch(38% 0.0163 219)",
+          "oklch(50% 0.0206 219)",
+          "oklch(62% 0.0217 219)",
+          "oklch(74% 0.0174 219)",
+          "oklch(85% 0.0119 219)",
+          "oklch(95% 0.0054 219)"
+        ]
+      },
+      "accent-dark": {
+        "role": "secondary",
+        "displayName": "Superfície selecionada (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0140 235)",
+          "oklch(25% 0.0257 235)",
+          "oklch(38% 0.0351 235)",
+          "oklch(50% 0.0445 235)",
+          "oklch(62% 0.0468 235)",
+          "oklch(74% 0.0374 235)",
+          "oklch(85% 0.0257 235)",
+          "oklch(95% 0.0117 235)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "secondary",
+        "displayName": "Ciano de contexto e foco",
+        "tonalRamp": [
+          "oklch(15% 0.0253 223)",
+          "oklch(25% 0.0463 223)",
+          "oklch(38% 0.0632 223)",
+          "oklch(50% 0.0800 223)",
+          "oklch(62% 0.0842 223)",
+          "oklch(74% 0.0674 223)",
+          "oklch(85% 0.0463 223)",
+          "oklch(95% 0.0211 223)"
+        ]
+      },
+      "accent-foreground-dark": {
+        "role": "secondary",
+        "displayName": "Ciano de contexto e foco (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0264 213)",
+          "oklch(25% 0.0484 213)",
+          "oklch(38% 0.0660 213)",
+          "oklch(50% 0.0835 213)",
+          "oklch(62% 0.0879 213)",
+          "oklch(74% 0.0704 213)",
+          "oklch(85% 0.0484 213)",
+          "oklch(95% 0.0220 213)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Divisória",
+        "tonalRamp": [
+          "oklch(15% 0.0064 253)",
+          "oklch(25% 0.0118 253)",
+          "oklch(38% 0.0161 253)",
+          "oklch(50% 0.0204 253)",
+          "oklch(62% 0.0215 253)",
+          "oklch(74% 0.0172 253)",
+          "oklch(85% 0.0118 253)",
+          "oklch(95% 0.0054 253)"
+        ]
+      },
+      "border-dark": {
+        "role": "neutral",
+        "displayName": "Divisória (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0144 259)",
+          "oklch(25% 0.0265 259)",
+          "oklch(38% 0.0361 259)",
+          "oklch(50% 0.0457 259)",
+          "oklch(62% 0.0481 259)",
+          "oklch(74% 0.0385 259)",
+          "oklch(85% 0.0265 259)",
+          "oklch(95% 0.0120 259)"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Contorno do campo",
+        "tonalRamp": [
+          "oklch(15% 0.0130 257)",
+          "oklch(25% 0.0239 257)",
+          "oklch(38% 0.0326 257)",
+          "oklch(50% 0.0413 257)",
+          "oklch(62% 0.0435 257)",
+          "oklch(74% 0.0348 257)",
+          "oklch(85% 0.0239 257)",
+          "oklch(95% 0.0109 257)"
+        ]
+      },
+      "input-dark": {
+        "role": "neutral",
+        "displayName": "Contorno do campo (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0135 255)",
+          "oklch(25% 0.0248 255)",
+          "oklch(38% 0.0338 255)",
+          "oklch(50% 0.0428 255)",
+          "oklch(62% 0.0450 255)",
+          "oklch(74% 0.0360 255)",
+          "oklch(85% 0.0248 255)",
+          "oklch(95% 0.0113 255)"
+        ]
+      },
+      "destructive": {
+        "role": "secondary",
+        "displayName": "Erro e exclusão",
+        "tonalRamp": [
+          "oklch(15% 0.0475 17)",
+          "oklch(25% 0.0871 17)",
+          "oklch(38% 0.1188 17)",
+          "oklch(50% 0.1505 17)",
+          "oklch(62% 0.1584 17)",
+          "oklch(74% 0.1267 17)",
+          "oklch(85% 0.0871 17)",
+          "oklch(95% 0.0396 17)"
+        ]
+      },
+      "destructive-dark": {
+        "role": "secondary",
+        "displayName": "Erro e exclusão (escuro)",
+        "tonalRamp": [
+          "oklch(15% 0.0356 12)",
+          "oklch(25% 0.0653 12)",
+          "oklch(38% 0.0891 12)",
+          "oklch(50% 0.1128 12)",
+          "oklch(62% 0.1187 12)",
+          "oklch(74% 0.0950 12)",
+          "oklch(85% 0.0653 12)",
+          "oklch(95% 0.0297 12)"
+        ]
+      },
+      "banner-background": {
+        "role": "neutral",
+        "displayName": "Azul do banner",
+        "tonalRamp": [
+          "oklch(15% 0.0119 254)",
+          "oklch(25% 0.0218 254)",
+          "oklch(38% 0.0297 254)",
+          "oklch(50% 0.0377 254)",
+          "oklch(62% 0.0397 254)",
+          "oklch(74% 0.0317 254)",
+          "oklch(85% 0.0218 254)",
+          "oklch(95% 0.0099 254)"
+        ]
+      },
+      "banner-date": {
+        "role": "neutral",
+        "displayName": "Data do banner",
+        "tonalRamp": [
+          "oklch(15% 0.0085 243)",
+          "oklch(25% 0.0155 243)",
+          "oklch(38% 0.0211 243)",
+          "oklch(50% 0.0268 243)",
+          "oklch(62% 0.0282 243)",
+          "oklch(74% 0.0225 243)",
+          "oklch(85% 0.0155 243)",
+          "oklch(95% 0.0070 243)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Título de Hoje",
+        "purpose": "Título sobre o banner."
+      },
+      "headline": {
+        "displayName": "Título de página",
+        "purpose": "Títulos de Agenda, Estudos e Leitura."
+      },
+      "title": {
+        "displayName": "Título de seção",
+        "purpose": "Títulos dos painéis principais."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Orientações e texto auxiliar."
+      },
+      "control": {
+        "displayName": "Controle",
+        "purpose": "Botões e links de navegação."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Dias da semana e estados de biblioteca."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-xs",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 5%)",
+        "purpose": "Botões contornados e campos."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%)",
+        "purpose": "Diálogo e menu móvel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-all",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transição de estado dos botões."
+      },
+      {
+        "name": "dialog-duration",
+        "value": "200ms",
+        "purpose": "Entrada e saída do diálogo com opacidade e escala."
+      },
+      {
+        "name": "sheet-enter",
+        "value": "500ms",
+        "purpose": "Entrada do menu móvel pela esquerda."
+      },
+      {
+        "name": "sheet-exit",
+        "value": "300ms",
+        "purpose": "Saída do menu móvel pela esquerda."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal de adição ou salvamento.",
+      "html": "<button class=\"ds-primary\" type=\"button\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" width=\"16\" height=\"16\"><path d=\"M5 12h14m-7-7v14\"/></svg>Adicionar estudo</button>",
+      "css": ".ds-primary{display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; height:36px; padding:8px 16px; border-radius:8px; font:500 14px/20px var(--font-geist-sans, Arial), sans-serif; cursor:pointer; transition:all 150ms cubic-bezier(.4,0,.2,1);padding-inline:12px;border:0;background:var(--primary,#9d2d5e);color:var(--primary-foreground,#fff)}.ds-primary:hover{background:color-mix(in oklab,var(--primary,#9d2d5e) 90%,transparent)}.ds-primary:focus-visible{outline:none; border-color:var(--accent-foreground,#006078); box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-foreground,#006078) 50%,transparent)}.ds-primary:disabled{opacity:.5;pointer-events:none}"
+    },
+    {
+      "name": "Botão contornado",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação de edição ou navegação.",
+      "html": "<button class=\"ds-outline\" type=\"button\">Editar</button>",
+      "css": ".ds-outline{display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; height:36px; padding:8px 16px; border-radius:8px; font:500 14px/20px var(--font-geist-sans, Arial), sans-serif; cursor:pointer; transition:all 150ms cubic-bezier(.4,0,.2,1);background:var(--background,#f4f7fc); color:var(--foreground,#19263a); border:1px solid var(--border,#d2ddea); box-shadow:0 1px 2px 0 rgb(0 0 0 / 5%)}.ds-outline:hover{background:var(--accent,#dceff5); color:var(--accent-foreground,#006078)}.ds-outline:focus-visible{outline:none; border-color:var(--accent-foreground,#006078); box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-foreground,#006078) 50%,transparent)}.ds-outline:disabled{opacity:.5;pointer-events:none}:host-context(.dark) .ds-outline{border-color:var(--input);background:color-mix(in oklab,var(--input) 30%,transparent)}:host-context(.dark) .ds-outline:hover{background:color-mix(in oklab,var(--input) 50%,transparent)}"
+    },
+    {
+      "name": "Botão de tema",
+      "kind": "button",
+      "refersTo": "button-theme",
+      "description": "Controle de ícone com destaque para a opção ativa.",
+      "html": "<button class=\"ds-theme\" type=\"button\" aria-label=\"Tema escuro\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" width=\"16\" height=\"16\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.5 6.5 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg></button>",
+      "css": ".ds-theme{display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; height:36px; padding:8px 16px; border-radius:8px; font:500 14px/20px var(--font-geist-sans, Arial), sans-serif; cursor:pointer; transition:all 150ms cubic-bezier(.4,0,.2,1);width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--foreground,#19263a)}.ds-theme:hover,.ds-theme[aria-pressed=true]{background:var(--accent,#dceff5); color:var(--accent-foreground,#006078)}.ds-theme:focus-visible{outline:none; border-color:var(--accent-foreground,#006078); box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-foreground,#006078) 50%,transparent)}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Campo rotulado para título ou próxima ação.",
+      "html": "<label class=\"ds-field\">Título<input type=\"text\" required></label>",
+      "css": ".ds-field{display:grid;gap:8px;font:500 14px/20px var(--font-geist-sans, Arial), sans-serif;color:var(--foreground,#19263a)}.ds-field input{box-sizing:border-box;width:100%;height:36px;padding:4px 12px;border:1px solid var(--input,#74869f);border-radius:8px;background:transparent;color:inherit;font:400 16px/24px var(--font-geist-sans,Arial),sans-serif;box-shadow:0 1px 2px 0 rgb(0 0 0 / 5%);transition:color 150ms,box-shadow 150ms}.ds-field input:focus-visible{outline:none; border-color:var(--accent-foreground,#006078); box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-foreground,#006078) 50%,transparent)}.ds-field input[aria-invalid=true]{border-color:var(--destructive,#a82d40)}:host-context(.dark) .ds-field input{background:color-mix(in oklab,var(--input) 30%,transparent)}@media(min-width:768px){.ds-field input{font-size:14px;line-height:20px}}"
+    },
+    {
+      "name": "Item de navegação",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Rota atual no menu principal.",
+      "html": "<nav aria-label=\"Navegação principal\"><a class=\"ds-nav\" href=\"#hoje\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" width=\"18\" height=\"18\"><path d=\"m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 21v-7h6v7\"/></svg>Hoje</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font:500 14px/20px var(--font-geist-sans, Arial), sans-serif;text-decoration:none;color:var(--muted-foreground,#51637d)}.ds-nav:hover,.ds-nav[aria-current=page]{background:var(--accent,#dceff5); color:var(--accent-foreground,#006078)}.ds-nav:focus-visible{outline:2px solid var(--accent-foreground,#006078); outline-offset:3px}"
+    },
+    {
+      "name": "Filtro de estado",
+      "kind": "chip",
+      "refersTo": "filter-active",
+      "description": "Botão de filtro selecionado na biblioteca.",
+      "html": "<button class=\"ds-filter\" type=\"button\" aria-pressed=\"true\">Em andamento</button>",
+      "css": ".ds-filter{display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; height:36px; padding:8px 16px; border-radius:8px; font:500 14px/20px var(--font-geist-sans, Arial), sans-serif; cursor:pointer; transition:all 150ms cubic-bezier(.4,0,.2,1);background:var(--background,#f4f7fc); color:var(--foreground,#19263a); border:1px solid var(--border,#d2ddea); box-shadow:0 1px 2px 0 rgb(0 0 0 / 5%)}.ds-filter:hover,.ds-filter[aria-pressed=true]{background:var(--accent,#dceff5); color:var(--accent-foreground,#006078)}.ds-filter:focus-visible{outline:none; border-color:var(--accent-foreground,#006078); box-shadow:0 0 0 3px color-mix(in oklab,var(--accent-foreground,#006078) 50%,transparent)}"
+    },
+    {
+      "name": "Cartão de seção",
+      "kind": "card",
+      "refersTo": "section-card",
+      "description": "Painel plano com divisória interna para linhas e estados.",
+      "html": "<section class=\"ds-card\"><h2>Continue de onde parou</h2><p><strong>Estudos</strong><span>Nenhum item em andamento</span></p><p><strong>Leitura</strong><span>Nenhum item em andamento</span></p></section>",
+      "css": ".ds-card{padding:20px;border:1px solid var(--border,#d2ddea);border-radius:14px;background:var(--card,#fff);color:var(--foreground,#19263a);font:400 14px/20px var(--font-geist-sans,Arial),sans-serif}.ds-card h2{margin:0 0 12px;font-size:18px;font-weight:600;line-height:28px;letter-spacing:-.025em}.ds-card p{display:grid;gap:4px;margin:0;padding:16px 0}.ds-card p+p{border-top:1px solid var(--border,#d2ddea)}.ds-card strong{font-weight:600}.ds-card span{color:var(--muted-foreground,#51637d)}@media(min-width:640px){.ds-card{padding:24px}}"
+    },
+    {
+      "name": "Dia selecionado",
+      "kind": "custom",
+      "refersTo": "calendar-day",
+      "description": "Célula da semana com indicação independente da data de hoje.",
+      "html": "<a class=\"ds-day\" href=\"#data\" aria-current=\"date\" aria-label=\"quarta-feira, 25 de novembro de 2026\"><span>Qua</span><strong>25</strong><i aria-hidden=\"true\"></i></a>",
+      "css": ".ds-day{display:grid;justify-items:center;box-sizing:border-box;min-height:64px;padding:8px 4px;border-radius:10px;text-decoration:none;color:var(--foreground,#19263a);font:500 12px/16px var(--font-geist-sans,Arial),sans-serif}.ds-day:hover{background:var(--muted,#e8eef7)}.ds-day[aria-current=date]{background:var(--accent,#dceff5); color:var(--accent-foreground,#006078)}.ds-day strong{font:600 18px/28px var(--font-geist-sans,Arial),sans-serif;font-variant-numeric:tabular-nums}.ds-day i{margin-top:2px;width:4px;height:4px;border-radius:50%;background:var(--primary,#9d2d5e)}.ds-day:focus-visible{outline:2px solid var(--accent-foreground,#006078); outline-offset:3px}"
+    },
+    {
+      "name": "Diálogo da biblioteca",
+      "kind": "custom",
+      "refersTo": "library-dialog",
+      "description": "Superfície do editor dentro da sobreposição de diálogo.",
+      "html": "<section class=\"ds-dialog\" role=\"dialog\" aria-label=\"Adicionar estudo\"><h2>Adicionar estudo</h2><p>Registre o título, o estado e o próximo passo.</p></section>",
+      "css": ".ds-dialog{display:grid;gap:8px;padding:24px;border:1px solid var(--border,#d2ddea);border-radius:10px;background:var(--background,#f4f7fc);color:var(--foreground,#19263a);box-shadow:0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);font:400 14px/20px var(--font-geist-sans,Arial),sans-serif}.ds-dialog h2{margin:0;font-size:18px;line-height:1;font-weight:600}.ds-dialog p{margin:0;color:var(--muted-foreground,#51637d)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A cidade da Eve",
+    "overview": "A ilustração urbana estabelece a base azul e o recorte ciano. A flor rosa e o cabelo da versão chibi dão cor às ações principais. No tema escuro, a interface usa azul ardósia. No claro, usa o branco frio da referência chibi com superfícies azuladas e acentos mais escuros. A hierarquia de informação e o significado de cada cor valem nos dois temas.\n\nA arte panorâmica abre a tela Hoje. O retrato chibi identifica a Eve na mensagem que aparece enquanto a biblioteca está sem itens em andamento. As áreas de agenda e biblioteca usam painéis planos, divisórias e rótulos diretos para facilitar a leitura.",
+    "keyCharacteristics": [
+      "Superfícies frias com dois níveis principais, fundo e cartão.",
+      "Rosa para ações principais e ciano para seleção, links contextuais e foco.",
+      "Ilustração urbana concentrada no banner de Hoje e retrato circular na assinatura da Eve."
+    ],
+    "rules": [],
+    "dos": [
+      "Usar os tokens semânticos nas classes dos componentes e manter as cores do tema centralizadas na folha global.",
+      "Identificar status, seleção e ações com texto, ícone ou semântica acessível junto da cor.",
+      "Verificar os dois temas com teclado, zoom e larguras de celular e desktop. Usar contraste mínimo de 4,5:1 para texto comum e 3:1 quando a borda ou o indicador identifica um controle ou seu estado."
+    ],
+    "donts": []
+  }
+}
