@@ -1,6 +1,6 @@
 ---
 name: Eve
-description: Painel pessoal com superfícies azuladas, ações em rosa e foco em ciano.
+description: Painel pessoal com superfícies azuladas e destaques em rosa nos dois temas.
 colors:
   background: "#f4f7fc"
   background-dark: "#101827"
@@ -16,10 +16,10 @@ colors:
   primary-dark: "#f3a5c5"
   primary-foreground: "#ffffff"
   primary-foreground-dark: "#2b1424"
-  accent: "#dceff5"
-  accent-dark: "#1c3a4b"
-  accent-foreground: "#006078"
-  accent-foreground-dark: "#83daed"
+  accent: "#f7deeb"
+  accent-dark: "#432a42"
+  accent-foreground: "#87264f"
+  accent-foreground-dark: "#f6b9d6"
   border: "#d2ddea"
   border-dark: "#304059"
   input: "#74869f"
@@ -150,7 +150,7 @@ A arte panorâmica abre a tela Hoje. O retrato chibi identifica a Eve na mensage
 **Key Characteristics:**
 
 - Superfícies frias com dois níveis principais, fundo e cartão.
-- Rosa para ações principais e ciano para seleção, links contextuais e foco.
+- Rosa para ações principais, seleção, links contextuais e foco nos dois temas.
 - Ilustração urbana concentrada no banner de Hoje e retrato circular na assinatura da Eve.
 
 ## Colors
@@ -163,7 +163,7 @@ A implementação define os papéis semânticos em [app/globals.css](app/globals
 
 ### Secondary
 
-- O ciano suave de `accent` preenche seções, datas e filtros selecionados. `accent-foreground` colore o texto e os ícones correspondentes, os links contextuais e o anel de foco.
+- `accent` preenche seções, datas e filtros selecionados. `accent-foreground` colore os textos e ícones dessas seleções, os links contextuais, o anel de foco e a série do gráfico de hábitos.
 - `destructive` identifica erros e exclusão. A confirmação preenchida usa texto branco no tema claro e o valor de `background` no escuro.
 
 ### Neutral
@@ -188,7 +188,7 @@ Em Hoje, banner, painéis e nota seguem essa ordem. Abaixo de 1024 px, agenda e 
 
 Fundo, cartões e navegação se distinguem pela cor e pelas bordas finas. Botões contornados e campos usam uma sombra curta. Diálogos e o menu móvel usam uma sombra mais difusa e uma sobreposição preta a 50%.
 
-O foco geral usa contorno ciano de 2 px com afastamento de 3 px. Botões e campos do shadcn/ui usam um anel de 3 px com o tom de foco a 50%. A luz mais intensa vem do banner ilustrado.
+O foco geral usa contorno de 2 px com afastamento de 3 px. Botões e campos do shadcn/ui usam um anel de 3 px com o tom de foco a 50%. A luz mais intensa vem do banner ilustrado.
 
 ## Shapes
 
@@ -198,7 +198,7 @@ Cartões e banner têm cantos de 14 px. Itens da navegação, células do calend
 
 ### Botões e filtros
 
-O botão primário preenchido conduz a adição e o salvamento. A variante contornada atende edição, retorno e navegação de datas. O seletor de tema usa três botões de ícone com nomes acessíveis e destaca a opção ativa em ciano. Os filtros de estado usam botões contornados que mantêm o rótulo visível quando selecionados. A seleção usa `aria-pressed`.
+O botão primário preenchido conduz a adição e o salvamento. A variante contornada atende edição, retorno e navegação de datas. O seletor de tema usa três botões de ícone com nomes acessíveis e destaca a opção ativa com `accent` e `accent-foreground`. Os filtros de estado usam botões contornados que mantêm o rótulo visível quando selecionados. A seleção usa `aria-pressed`.
 
 ### Campos e diálogos
 
@@ -206,13 +206,13 @@ Título e próxima ação usam campos com contorno semântico. O estado usa sele
 
 ### Navegação e cartões
 
-A navegação combina ícone e rótulo. A rota atual usa fundo e texto ciano com `aria-current`. O cartão contém título e conteúdo, com divisórias internas quando há linhas ou status. Em Hoje, os painéis usam 20 px de preenchimento, ampliados para 24 px a partir de 640 px.
+A navegação combina ícone e rótulo. A rota atual usa `accent` e `accent-foreground` com `aria-current`. O cartão contém título e conteúdo, com divisórias internas quando há linhas ou status. Em Hoje, os painéis usam 20 px de preenchimento, ampliados para 24 px a partir de 640 px.
 
 ### Hoje e Agenda
 
 O banner usa [a arte urbana](public/eve-city.webp), com degradê azul sob título e data. Tem altura mínima de 210 px em telas estreitas e 264 px a partir de 640 px. O recorte muda em telas estreitas para manter a Eve visível.
 
-O dia selecionado usa ciano e `aria-current="date"`. O ponto rosa marca a data de hoje, inclusive ao selecionar outro dia. A Agenda exibe o estado desconectado do Google Calendar com texto explícito.
+O dia selecionado usa `accent` e `accent-foreground` com `aria-current="date"`. O ponto rosa marca a data de hoje, inclusive ao selecionar outro dia. A Agenda exibe o estado desconectado do Google Calendar com texto explícito.
 
 A [assinatura da Eve](public/eve.png) usa retrato estático de 48 px, nome e mensagem breve abaixo de uma divisória quando nenhum item está em andamento.
 
