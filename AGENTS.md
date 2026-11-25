@@ -9,9 +9,9 @@ Eve Web is a local-first personal dashboard built with Next.js App Router, React
 Use Node.js 24 or later and pnpm.
 
 - `pnpm install --frozen-lockfile` installs the locked dependencies.
-- `pnpm dev` serves the app at `http://127.0.0.1:3000`.
+- `pnpm dev` serves Eve at `http://127.0.0.1:3001`. Securo uses port 3000.
 - `pnpm typecheck` checks TypeScript without emitting files.
-- `pnpm build` creates a production build. Run `pnpm start` to serve it locally.
+- `pnpm build` creates a production build. Run `pnpm start` to serve it locally on port 3001.
 
 ## Coding Style
 
