@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { z } from "zod";
-import type { CalendarAccessFailure, CalendarConnection, CalendarDay, CalendarEvent } from "../../../lib/calendar-contract";
+import { calendarEventLink, type CalendarAccessFailure, type CalendarConnection, type CalendarDay, type CalendarEvent } from "../../../lib/calendar-contract";
 import { dateKey, shiftDay, timeZone, todayInEve } from "../../../lib/dates";
 import { calendarConfig, connectionCookie, connectionSchema, cookieValue, readCalendarCookie, refreshCalendarAccess } from "./google-calendar-oauth";
 
@@ -14,6 +14,13 @@ const eventsPage = z.object({
     id: z.string(),
     summary: z.string().optional(),
     status: z.string().optional(),
+    description: z.string().optional(),
+    location: z.string().optional(),
+    htmlLink: z.string().optional(),
+    hangoutLink: z.string().optional(),
+    conferenceData: z.object({
+      entryPoints: z.array(z.object({ entryPointType: z.string(), uri: z.string() })).optional(),
+    }).optional(),
     start: eventDate.optional(),
     end: eventDate.optional(),
   })).default([]),
@@ -21,7 +28,15 @@ const eventsPage = z.object({
 
 function parseEvent(event: z.infer<typeof eventsPage>["items"][number]): CalendarEvent | null {
   if (event.status === "cancelled") return null;
-  const details = { id: event.id, title: event.summary?.trim() || "Compromisso sem título" };
+  const videoEntry = event.conferenceData?.entryPoints?.find(point => point.entryPointType === "video");
+  const details = {
+    id: event.id,
+    title: event.summary?.trim() || "Compromisso sem título",
+    description: event.description?.trim() || undefined,
+    location: event.location?.trim() || undefined,
+    eventUrl: calendarEventLink.safeParse(event.htmlLink).data,
+    videoUrl: calendarEventLink.safeParse(videoEntry?.uri).data ?? calendarEventLink.safeParse(event.hangoutLink).data,
+  };
   if (event.start?.date && event.end?.date && event.end.date > event.start.date) {
     return { ...details, kind: "all-day", start: event.start.date, end: event.end.date };
   }
@@ -54,7 +69,7 @@ async function listEvents(accessToken: string, date: Date) {
     timeMax: dateKey(shiftDay(date, 2)) + "T00:00:00Z",
     timeZone,
     singleEvents: "true",
-    fields: "nextPageToken,items(id,summary,status,start,end)",
+    fields: "nextPageToken,items(id,summary,status,start,end,description,location,htmlLink,hangoutLink,conferenceData(entryPoints(entryPointType,uri)))",
   }).toString();
 
   const events: CalendarEvent[] = [];

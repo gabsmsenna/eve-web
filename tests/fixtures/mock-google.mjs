@@ -28,9 +28,20 @@ globalThis.fetch = async (input, options) => {
     const from = new Date(url.searchParams.get("timeMin"));
     const day = new Date(from.getTime() + 86_400_000).toISOString().slice(0, 10);
     const end = new Date(from.getTime() + 172_800_000).toISOString().slice(0, 10);
-    return Response.json({
-      items: [{ id: day, summary: `Compromisso de ${day}`, start: { date: day }, end: { date: end } }],
-    });
+    const event = { id: day, summary: `Compromisso de ${day}`, start: { date: day }, end: { date: end } };
+    if (day === "2026-01-15") {
+      const fields = url.searchParams.get("fields") ?? "";
+      if (fields.includes("description")) event.description = "<p>Levar <strong>documentos</strong> &amp; crachá.<br>Chegar mais cedo.</p>";
+      if (fields.includes("location")) event.location = "Sala 12";
+      if (fields.includes("htmlLink")) event.htmlLink = "https://calendar.google.com/calendar/event?eid=teste";
+      if (fields.includes("conferenceData(entryPoints(entryPointType,uri))")) {
+        event.conferenceData = { entryPoints: [
+          { entryPointType: "phone", uri: "tel:+551100000000" },
+          { entryPointType: "video", uri: "https://meet.google.com/teste" },
+        ] };
+      }
+    }
+    return Response.json({ items: [event] });
   }
   return originalFetch(input, options);
 };

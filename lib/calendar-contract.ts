@@ -2,7 +2,15 @@ import { z } from "zod";
 
 export const calendarSettingsPath = "/configuracoes";
 
-const eventDetails = z.object({ id: z.string(), title: z.string() });
+export const calendarEventLink = z.url({ protocol: /^https$/ });
+const eventDetails = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string().optional(),
+  location: z.string().optional(),
+  eventUrl: calendarEventLink.optional(),
+  videoUrl: calendarEventLink.optional(),
+});
 const calendarEvent = z.discriminatedUnion("kind", [
   eventDetails.extend({ kind: z.literal("all-day"), start: z.iso.date(), end: z.iso.date() }),
   eventDetails.extend({ kind: z.literal("timed"), start: z.number(), end: z.number() }),

@@ -30,9 +30,17 @@ test("conecta o Google Calendar e exibe compromissos até a desconexão", async 
 
   await page.goto("/agenda?data=2026-01-15");
   await expect(page).toHaveTitle("Agenda · Eve");
-  await expect(page.getByText("Compromisso de 2026-01-15")).toBeVisible();
+  const eventSummary = page.locator("summary").filter({ hasText: "Compromisso de 2026-01-15" });
+  await expect(eventSummary).toBeVisible();
+  await expect(page.getByText("Sala 12")).toBeHidden();
+  await eventSummary.press("Enter");
+  await expect(page.getByText("Sala 12")).toBeVisible();
+  await expect(page.getByText("Levar documentos & crachá. Chegar mais cedo.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar na videochamada" })).toHaveAttribute("href", "https://meet.google.com/teste");
+  await expect(page.getByRole("link", { name: "Abrir no Google Calendar" })).toHaveAttribute("href", "https://calendar.google.com/calendar/event?eid=teste");
   await page.getByRole("link", { name: "Próxima semana" }).click();
   await expect(page.getByText("Compromisso de 2026-01-22")).toBeVisible();
+  await expect(page.locator("summary").filter({ hasText: "Compromisso de 2026-01-22" })).toHaveCount(0);
   await expect(page.getByText("Compromisso de 2026-01-15")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Configurações" }).click();
