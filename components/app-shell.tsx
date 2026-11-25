@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ThemeProvider, useTheme } from "next-themes";
-import { BookOpen, CalendarDays, GraduationCap, House, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { BookOpen, CalendarDays, GraduationCap, House, ListChecks, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -10,6 +10,7 @@ const navigation = [
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/estudos", label: "Estudos", icon: GraduationCap },
   { href: "/leitura", label: "Leitura", icon: BookOpen },
+  { href: "/habitos", label: "Hábitos", icon: ListChecks },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ];
 

@@ -8,6 +8,7 @@ import AgendaPage from "./agenda/page";
 import SettingsPage from "./configuracoes/page";
 import StudiesPage from "./estudos/page";
 import ReadingPage from "./leitura/page";
+import HabitsPage from "./habitos/page";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
@@ -18,6 +19,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/configuracoes" element={<SettingsPage />} />
         <Route path="/estudos" element={<StudiesPage />} />
         <Route path="/leitura" element={<ReadingPage />} />
+        <Route path="/habitos" element={<HabitsPage />} />
         <Route path="*" element={
           <>
             <title>Página não encontrada · Eve</title>

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { CalendarEvents } from "@/components/calendar-events";
 import { EveNote, TodayLibrary } from "@/components/today-library";
+import { TodayHabits } from "@/components/today-habits";
 import { WeekStrip } from "@/components/week-strip";
 import { formatDate, todayInEve } from "@/lib/dates";
 import { useCalendarDay } from "@/lib/google-calendar";
@@ -40,6 +41,7 @@ export default function TodayPage() {
         <TodayLibrary />
       </div>
 
+      <TodayHabits day={today} />
       <EveNote />
     </div>
   );
