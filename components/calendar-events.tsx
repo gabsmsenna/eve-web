@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
-import { calendarEventTime, upcomingCalendarEvents, type CalendarDay } from "@/lib/google-calendar";
+import { calendarEventTime, upcomingCalendarEvents, type CalendarDayView } from "@/lib/google-calendar";
 
-export function CalendarEvents({ calendar, day, upcomingFrom }: { calendar: CalendarDay; day: string; upcomingFrom?: Date }) {
+export function CalendarEvents({ calendar, day, upcomingFrom }: { calendar: CalendarDayView; day: string; upcomingFrom?: Date }) {
   const events = calendar.status === "ready"
     ? upcomingFrom ? upcomingCalendarEvents(calendar.events, upcomingFrom) : calendar.events
     : [];
@@ -20,6 +20,7 @@ export function CalendarEvents({ calendar, day, upcomingFrom }: { calendar: Cale
   }
 
   const message = {
+    loading: "Carregando compromissos…",
     unconfigured: "Google Calendar não configurado",
     "wrong-address": "Abra a Eve no endereço configurado para acessar a agenda do Google",
     disconnected: "Google Calendar não conectado",

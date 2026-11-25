@@ -1,8 +1,14 @@
+import { useSearchParams } from "react-router";
 import { LibraryView } from "@/components/library-view";
 
-export const metadata = { title: "Estudos" };
+export default function StudiesPage() {
+  const [searchParams] = useSearchParams();
+  const [item, ...otherItems] = searchParams.getAll("item");
 
-export default async function StudiesPage({ searchParams }: { searchParams: Promise<{ item?: string | string[] }> }) {
-  const { item } = await searchParams;
-  return <LibraryView section="study" selectedId={item} />;
+  return (
+    <>
+      <title>Estudos · Eve</title>
+      <LibraryView section="study" selectedId={otherItems.length === 0 ? item : undefined} />
+    </>
+  );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router";
 import { dateKey, formatDate, weekOf } from "@/lib/dates";
 
 export function WeekStrip({ selected, today }: { selected: Date; today: string }) {
@@ -10,7 +10,7 @@ export function WeekStrip({ selected, today }: { selected: Date; today: string }
         return (
           <Link
             key={value}
-            href={`/agenda?data=${value}`}
+            to={`/agenda?data=${value}`}
             aria-current={active ? "date" : undefined}
             aria-label={formatDate(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
             className="grid min-h-16 min-w-0 justify-items-center rounded-lg px-1 py-2 hover:bg-muted aria-[current=date]:bg-accent aria-[current=date]:text-accent-foreground"

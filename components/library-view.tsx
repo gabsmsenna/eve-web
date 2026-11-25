@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, GraduationCap, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,7 +98,7 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
   );
 }
 
-export function LibraryView({ section, selectedId }: { section: LibrarySection; selectedId?: string | string[] }) {
+export function LibraryView({ section, selectedId }: { section: LibrarySection; selectedId?: string }) {
   const [filter, setFilter] = useState<"all" | LibraryItem["status"]>("all");
   const { title, subtitle, singular } = sections[section];
   const items = useLibrary()

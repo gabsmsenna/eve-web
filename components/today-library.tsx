@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import Image from "next/image";
+import { Link } from "react-router";
 import { ArrowUpRight, BookOpen, GraduationCap } from "lucide-react";
 import { sections } from "@/lib/library";
 import { useLibrary } from "@/lib/use-library";
@@ -20,7 +17,7 @@ export function TodayLibrary() {
           const Icon = section === "study" ? GraduationCap : BookOpen;
           return (
             <li key={section}>
-              <Link href={item ? { pathname: href, query: { item: item.id } } : href} className="flex items-start gap-3 rounded-md py-4 hover:text-accent-foreground">
+              <Link to={item ? `${href}?item=${encodeURIComponent(item.id)}` : href} className="flex items-start gap-3 rounded-md py-4 hover:text-accent-foreground">
                 <Icon className="mt-0.5 size-5 shrink-0 text-accent-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <strong className="block break-words text-sm font-semibold">{item?.title ?? title}</strong>
@@ -44,7 +41,7 @@ export function EveNote() {
   return (
     <section aria-label="Mensagem da Eve" className="flex items-center gap-4 border-t px-1 pt-5">
       <div className="grid size-12 shrink-0 place-items-end justify-center overflow-hidden rounded-full bg-muted">
-        <Image src="/eve.png" width={35} height={58} className="h-auto translate-y-3" alt="" />
+        <img src="/eve.png" width={35} height={58} className="h-auto translate-y-3" alt="" />
       </div>
       <div className="min-w-0">
         <p className="text-sm font-semibold">Eve</p>

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import type { Request, Response } from "express";
 import { z } from "zod";
+import { calendarSettingsPath } from "../../../lib/calendar-contract";
 
 const callbackPath = "/api/google-calendar/callback";
 const scope = "https://www.googleapis.com/auth/calendar.events.readonly";
@@ -40,16 +41,16 @@ function cookieKey(config: Config, name: string) {
   return Buffer.from(hkdfSync("sha256", config.clientSecret, config.clientId, name + " " + config.origin, 32));
 }
 
-export function setCalendarCookie(response: NextResponse, config: Config, name: string, value: object, maxAge: number) {
+export function setCalendarCookie(response: Response, config: Config, name: string, value: object, maxAge: number) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", cookieKey(config, name), iv);
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   const sealed = Buffer.concat([iv, cipher.getAuthTag(), ciphertext]).toString("base64url");
-  response.cookies.set(name, sealed, { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge });
+  response.cookie(name, sealed, { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: maxAge * 1000 });
 }
 
-export function clearCalendarCookie(response: NextResponse, name: string) {
-  response.cookies.set(name, "", { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 0 });
+export function clearCalendarCookie(response: Response, name: string) {
+  response.cookie(name, "", { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 0 });
 }
 
 export function readCalendarCookie<T>(config: Config, name: string, value: string | undefined, schema: z.ZodType<T>) {
@@ -66,25 +67,29 @@ export function readCalendarCookie<T>(config: Config, name: string, value: strin
   }
 }
 
-export function sameOriginConfig(request: NextRequest) {
+export function cookieValue(request: Request, name: string) {
+  const prefix = name + "=";
+  return request.headers.cookie?.split(";").map(cookie => cookie.trim())
+    .find(cookie => cookie.startsWith(prefix))?.slice(prefix.length);
+}
+
+export function sameOriginConfig(request: Request) {
   const config = calendarConfig();
-  return config && request.headers.get("host") === config.host && request.headers.get("origin") === config.origin ? config : null;
+  return config && request.headers.host === config.host && request.headers.origin === config.origin ? config : null;
 }
 
-function calendarRedirect(target: URL) {
-  return NextResponse.redirect(target, {
-    status: 303,
-    headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
-  });
+function calendarRedirect(response: Response, target: URL) {
+  response.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+  response.redirect(303, target.href);
 }
 
-export function agendaRedirect(config: Config, status?: "cancelado" | "falha" | "desconectado" | "falha-revogacao") {
-  const url = new URL("/agenda", config.origin);
+export function calendarSettingsRedirect(response: Response, config: Config, status?: "cancelado" | "falha" | "desconectado" | "falha-revogacao") {
+  const url = new URL(calendarSettingsPath, config.origin);
   if (status) url.searchParams.set("google", status);
-  return calendarRedirect(url);
+  calendarRedirect(response, url);
 }
 
-export function startCalendarAuthorization(config: Config) {
+export function startCalendarAuthorization(response: Response, config: Config) {
   const state = randomBytes(32).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -100,9 +105,8 @@ export function startCalendarAuthorization(config: Config) {
     code_challenge_method: "S256",
   }).toString();
 
-  const response = calendarRedirect(url);
   setCalendarCookie(response, config, flowCookie, { state, verifier, expires: Date.now() + flowDuration * 1000 }, flowDuration);
-  return response;
+  calendarRedirect(response, url);
 }
 
 async function requestToken(config: Config, params: Record<string, string>) {

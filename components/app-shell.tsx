@@ -1,11 +1,7 @@
-"use client";
-
 import { useState, type ReactNode } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router";
 import { ThemeProvider, useTheme } from "next-themes";
-import { BookOpen, CalendarDays, GraduationCap, House, Menu, Monitor, Moon, Sun } from "lucide-react";
+import { BookOpen, CalendarDays, GraduationCap, House, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -14,13 +10,14 @@ const navigation = [
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/estudos", label: "Estudos", icon: GraduationCap },
   { href: "/leitura", label: "Leitura", icon: BookOpen },
+  { href: "/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 function Brand() {
   return (
-    <Link href="/" className="inline-flex w-fit items-center gap-3 font-semibold tracking-tight">
+    <Link to="/" className="inline-flex w-fit items-center gap-3 font-semibold tracking-tight">
       <span className="relative size-9 shrink-0 overflow-hidden rounded-lg bg-muted">
-        <Image src="/eve.png" width={48} height={79} className="absolute top-px -left-px h-auto w-12 max-w-none" alt="" />
+        <img src="/eve.png" width={48} height={79} className="absolute top-px -left-px h-auto w-12 max-w-none" alt="" />
       </span>
       <span className="text-xl">Eve</span>
     </Link>
@@ -28,7 +25,7 @@ function Brand() {
 }
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
 
   return (
     <nav aria-label="Navegação principal" className="grid gap-1">
@@ -37,7 +34,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         return (
           <Link
             key={href}
-            href={href}
+            to={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
@@ -81,7 +78,7 @@ function MobileNavigation() {
             <Menu aria-hidden="true" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="flex flex-col gap-6 bg-card px-5 pb-6 pt-8">
+        <SheetContent className="flex flex-col gap-6 bg-card px-5 pb-6 pt-8">
           <SheetTitle>Eve</SheetTitle>
           <Navigation onNavigate={() => setOpen(false)} />
           <div className="mt-auto"><ThemeOptions /></div>

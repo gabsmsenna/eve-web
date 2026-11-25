@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js, React, TypeScript, Tailwind CSS e shadcn/ui na web. Node.js e PostgreSQL no servidor.
+React 19, Vite, TypeScript, Tailwind CSS e shadcn/ui na web. NestJS e Node.js na API. PostgreSQL está previsto para persistência no servidor.
 
 ## Usuário e propósito
 
@@ -19,11 +19,12 @@ A Eve é o painel pessoal privado de um único usuário. Reúne compromissos, fi
 | Seção | Rota inicial proposta | Função |
 |---|---|---|
 | Hoje | `/` | Ver próximos compromissos, prioridades e atividades que pedem ação hoje. |
-| Agenda | `/agenda` | Consultar compromissos por dia e semana e gerenciar a conexão de leitura com o Google Calendar. |
+| Agenda | `/agenda` | Consultar compromissos por dia e semana. |
 | Finanças | `/financas` | Consultar receitas, despesas e categorias por período com dados do Securo. |
 | Estudos | `/estudos` | Organizar cursos e materiais por tema, registrar sessões, acompanhar progresso e definir a próxima ação. |
 | Leitura | `/leitura` | Gerenciar a fila de leitura, os livros em andamento e o histórico de leituras concluídas. |
 | Hábitos | `/habitos` | Definir frequência, registrar realizações e consultar o histórico. |
+| Configurações | `/configuracoes` | Gerenciar integrações, incluindo a conexão de leitura com o Google Calendar. |
 
 Cada módulo tem uma entrada de navegação e pode ganhar subpáginas de detalhe à medida que os fluxos exigirem. Estudos e Leitura podem compartilhar cadastro de materiais e componentes de interface. Cada seção mantém seus próprios estados e ações.
 

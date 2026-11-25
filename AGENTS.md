@@ -2,24 +2,25 @@
 
 ## Project Structure
 
-Eve Web is a local-first personal dashboard built with Next.js App Router, React, and TypeScript. Find Hoje in `app/page.tsx`, module pages under `app/agenda/`, `app/estudos/`, and `app/leitura/`, and Google Calendar OAuth handlers under `app/api/google-calendar/`. Shared components live in `components/`, with shadcn/ui primitives in `components/ui/`. Put date handling, validation, storage, and integration logic in `lib/`. Playwright specs live in `tests/`. Serve web assets from `public/` and keep original artwork in `assets/eve/`. See `PRODUCT.md` for scope and `DESIGN.md` for visual guidance.
+Eve Web is a local-first personal dashboard built with React 19, Vite, and TypeScript on the frontend and NestJS in the `api/` workspace. Find Hoje in `app/page.tsx`, frontend routes in `app/main.tsx`, module pages under `app/`, and the Google Calendar integration under `api/src/google-calendar/`. Shared components live in `components/`, with shadcn/ui primitives in `components/ui/`. Put date handling, validation, browser storage, and shared API contracts in `lib/`. Playwright specs live in `tests/`. Serve web assets from `public/` and keep original artwork in `assets/eve/`. See `PRODUCT.md` for scope and `DESIGN.md` for visual guidance.
 
 ## Development Commands
 
 Use Node.js 24 or later and pnpm.
 
 - `pnpm install --frozen-lockfile` installs the locked dependencies.
-- `pnpm dev` serves Eve at `http://127.0.0.1:3001`. Securo uses port 3000.
+- `pnpm dev` serves the frontend at `http://127.0.0.1:3001`. Securo uses port 3000.
+- `pnpm dev:api` starts NestJS on port 3002. The frontend proxies `/api/` to that service.
 - `pnpm typecheck` checks TypeScript without emitting files.
-- `pnpm build` creates a production build. Run `pnpm start` to serve it locally on port 3001.
+- `pnpm build` builds both services. Run `pnpm start` and `pnpm start:api` in separate terminals to run the builds locally.
 
 ## Coding Style
 
-Use two-space indentation, double quotes, and semicolons in TypeScript. Use kebab-case for module filenames, PascalCase for React components, and the `@/` alias for imports from the repository root. Keep client components limited to code that needs browser APIs or interactivity. Reuse existing Tailwind theme classes and UI primitives. Write user-facing text in Brazilian Portuguese and use `lib/dates.ts` for the app’s São Paulo date handling.
+Use two-space indentation, double quotes, and semicolons in TypeScript. Use kebab-case for module filenames, PascalCase for React components, and the `@/` alias for imports from the repository root. Reuse existing Tailwind theme classes and UI primitives. Write user-facing text in Brazilian Portuguese and use `lib/dates.ts` for the app’s São Paulo date handling.
 
 ## Testing
 
-Name browser tests `tests/<feature>.spec.ts` and use descriptive behavior-based titles. Prefer Playwright role and label locators. Run `pnpm exec playwright install chromium` once, then run `pnpm build` and `pnpm test:e2e`. Playwright starts the built app on port 3017. Set `EVE_CHROMIUM_PATH` to use an existing Chromium installation.
+Name browser tests `tests/<feature>.spec.ts` and use descriptive behavior-based titles. Prefer Playwright role and label locators. Run `pnpm exec playwright install chromium` once, then run `pnpm build` and `pnpm test:e2e`. Playwright starts the built frontend on port 3017 and the API on port 3018. Set `EVE_CHROMIUM_PATH` to use an existing Chromium installation.
 
 ## Commits and Pull Requests
 

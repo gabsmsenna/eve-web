@@ -1,5 +1,3 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
 import { librarySchema, type LibraryItem } from "@/lib/library";
 
