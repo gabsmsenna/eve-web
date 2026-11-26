@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { BookOpen, GraduationCap, Plus, Search, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -6,12 +6,17 @@ import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatDate, parseDate, todayInEve } from "@/lib/dates";
+import { todayInEve } from "@/lib/dates";
 import { CoverSearchRateLimitError, deleteLibraryCover, getBookPageCount, getLibraryCover, saveLibraryCover, searchBookCovers, type BookCoverResult } from "@/lib/library-covers";
 import { sections, statuses, librarySchema, type LibraryItem, type LibrarySection } from "@/lib/library";
 import { updateLibrary, useLibrary } from "@/lib/use-library";
 
-function ItemEditor({ section, item }: { section: LibrarySection; item?: LibraryItem }) {
+export function ItemEditor({ section, item, onSaved, trigger }: {
+  section: LibrarySection;
+  item?: LibraryItem;
+  onSaved?: (item: LibraryItem) => void;
+  trigger?: ReactElement;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
@@ -154,7 +159,7 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
         section,
         title: form.get("title"),
         status,
-        nextAction: form.get("nextAction") ?? "",
+        nextAction: section === "study" ? form.get("nextAction") ?? "" : item?.nextAction ?? "",
         author: section === "reading" ? form.get("author") ?? "" : "",
         isbn: section === "reading" ? form.get("isbn") ?? "" : "",
         totalPages: section === "reading" ? totalPages : null,
@@ -180,6 +185,7 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
         : [...items, result.data]);
       if (item?.coverId && item.coverId !== nextCoverId) void deleteLibraryCover(item.coverId).catch(() => undefined);
       changeOpen(false);
+      onSaved?.(result.data);
     } catch {
       setError("Não foi possível salvar. Confira o armazenamento do navegador e tente novamente.");
     }
@@ -201,9 +207,9 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        {item
+        {trigger ?? (item
           ? <Button variant="outline" aria-label={`Editar ${item.title}`}>Editar</Button>
-          : <Button><Plus aria-hidden="true" />Adicionar {singular}</Button>}
+          : <Button><Plus aria-hidden="true" />Adicionar {singular}</Button>)}
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
@@ -238,7 +244,6 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
                 <Label htmlFor="book-notes">Notas pessoais</Label>
                 <textarea id="book-notes" name="notes" maxLength={2000} defaultValue={item?.notes} rows={3} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
               </div>
-              <div className="grid gap-2"><Label htmlFor="item-next">Próxima ação</Label><Input id="item-next" name="nextAction" maxLength={240} defaultValue={item?.nextAction} /></div>
               <fieldset className="grid gap-3 rounded-lg border p-4">
                 <legend className="px-1 text-sm font-medium">Capa do livro</legend>
                 <div className="flex gap-2">
@@ -289,7 +294,8 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
   );
 }
 
-function Cover({ item }: { item: LibraryItem }) {
+export function Cover({ item, className = "size-[4.5rem]" }: { item: LibraryItem; className?: string }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [localUrl, setLocalUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!item.coverId) {
@@ -303,7 +309,9 @@ function Cover({ item }: { item: LibraryItem }) {
         objectUrl = URL.createObjectURL(blob);
         setLocalUrl(objectUrl);
       }
-    }).catch(() => setLocalUrl(null));
+    }).catch(() => {
+      if (active) setLocalUrl(null);
+    });
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -311,10 +319,18 @@ function Cover({ item }: { item: LibraryItem }) {
   }, [item.coverId]);
 
   const src = item.coverUrl ?? localUrl;
-  return <div className="flex size-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-accent-foreground">{src ? <img src={src} alt={`Capa de ${item.title}`} className="size-full object-cover" /> : <BookOpen aria-hidden="true" />}</div>;
+  return (
+    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground ${className}`}>
+      {src && src !== failedSrc ? (
+        <img src={src} alt={`Capa de ${item.title}`} loading="lazy" className="size-full object-cover" onError={() => setFailedSrc(src)} />
+      ) : (
+        <BookOpen className="size-7" aria-hidden="true" />
+      )}
+    </span>
+  );
 }
 
-function ReadingProgress({ item }: { item: LibraryItem }) {
+export function ReadingProgress({ item }: { item: LibraryItem }) {
   const [page, setPage] = useState(item.currentPage ?? 0);
   useEffect(() => setPage(item.currentPage ?? 0), [item.currentPage]);
   if (item.status !== "active" || !item.totalPages) return null;
@@ -324,10 +340,10 @@ function ReadingProgress({ item }: { item: LibraryItem }) {
     const currentPage = Math.min(item.totalPages!, Math.max(0, page));
     updateLibrary(items => items.map(existing => existing.id === item.id ? { ...existing, currentPage, updatedAt: new Date().toISOString() } : existing));
   }
-  return <div className="mt-3 max-w-sm">
+  return <div className="mt-3 min-w-0">
     <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>Página {item.currentPage ?? 0} de {item.totalPages}</span><span>{percent}%</span></div>
     <progress aria-label={`Progresso de ${item.title}`} value={percent} max="100" className="h-2 w-full accent-primary" />
-    <form onSubmit={savePage} className="mt-2 flex items-center gap-2"><Label className="text-xs" htmlFor={`page-${item.id}`}>Atualizar página</Label><Input id={`page-${item.id}`} type="number" min="0" max={item.totalPages} value={page} onChange={event => setPage(Number(event.target.value))} className="h-8 w-20" /><Button type="submit" variant="outline" className="h-8 px-2 text-xs">Salvar</Button></form>
+    <form onSubmit={savePage} className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><Label className="col-span-2 text-xs" htmlFor={`page-${item.id}`}>Atualizar página</Label><Input id={`page-${item.id}`} type="number" min="0" max={item.totalPages} value={page} onChange={event => setPage(Number(event.target.value))} className="h-8" /><Button type="submit" variant="outline" className="h-8 px-2 text-xs">Salvar</Button></form>
   </div>;
 }
 
@@ -354,15 +370,11 @@ export function LibraryView({ section, selectedId }: { section: LibrarySection; 
       </div> : null}
       {visible.length ? <ul className="divide-y rounded-xl border bg-card">
         {visible.map(item => <li key={item.id} id={`item-${item.id}`} tabIndex={-1} data-selected={item.id === highlightedId} className="flex scroll-mt-5 items-start justify-between gap-4 p-4 data-[selected=true]:bg-accent sm:p-5">
-          <div className="flex min-w-0 gap-4"><Cover item={item} /><div className="min-w-0">
+          <div className="flex min-w-0 gap-4"><Cover item={item} className="size-[4.5rem] rounded-md" /><div className="min-w-0">
             <p className="text-xs font-medium text-accent-foreground">{statuses[item.status]}</p>
             <h2 className="mt-1 break-words font-semibold">{item.title}</h2>
             {item.author && <p className="mt-0.5 text-sm text-muted-foreground">{item.author}</p>}
-            {section === "reading" && item.status === "active" && item.startedAt && <p className="mt-1 text-xs text-muted-foreground">Iniciado em {formatDate(parseDate(item.startedAt)!, { dateStyle: "medium" })}</p>}
-            {section === "reading" && item.status === "done" && item.completedAt && <p className="mt-1 text-xs text-muted-foreground">Concluído em {formatDate(parseDate(item.completedAt)!, { dateStyle: "medium" })}</p>}
-            {section === "reading" && item.notes && <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-sm text-muted-foreground">{item.notes}</p>}
-            {item.nextAction && <p className="mt-1 break-words text-sm text-muted-foreground">Próxima ação: {item.nextAction}</p>}
-            {section === "reading" && <ReadingProgress item={item} />}
+            {section === "study" && item.nextAction && <p className="mt-1 break-words text-sm text-muted-foreground">Próxima ação: {item.nextAction}</p>}
           </div></div>
           <ItemEditor section={section} item={item} />
         </li>)}

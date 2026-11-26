@@ -15,13 +15,14 @@ export function TodayLibrary() {
             .filter(value => value.section === section && value.status === "active")
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
           const Icon = section === "study" ? GraduationCap : BookOpen;
+          const detail = item ? (section === "study" && item.nextAction) || title : "Nenhum item em andamento";
           return (
             <li key={section}>
               <Link to={item ? `${href}?item=${encodeURIComponent(item.id)}` : href} className="flex items-start gap-3 rounded-md py-4 hover:text-accent-foreground">
                 <Icon className="mt-0.5 size-5 shrink-0 text-accent-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <strong className="block break-words text-sm font-semibold">{item?.title ?? title}</strong>
-                  <span className="mt-1 block break-words text-sm text-muted-foreground">{item ? item.nextAction || title : "Nenhum item em andamento"}</span>
+                  <span className="mt-1 block break-words text-sm text-muted-foreground">{detail}</span>
                 </span>
                 <ArrowUpRight className="mt-0.5 size-4 shrink-0" aria-hidden />
               </Link>

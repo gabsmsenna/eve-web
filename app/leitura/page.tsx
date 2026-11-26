@@ -1,14 +1,15 @@
 import { useSearchParams } from "react-router";
-import { LibraryView } from "@/components/library-view";
+import { ReadingShelf } from "@/components/reading-shelf";
 
 export default function ReadingPage() {
   const [searchParams] = useSearchParams();
   const [item, ...otherItems] = searchParams.getAll("item");
+  const selectedId = otherItems.length === 0 ? item : undefined;
 
   return (
     <>
       <title>Leitura · Eve</title>
-      <LibraryView section="reading" selectedId={otherItems.length === 0 ? item : undefined} />
+      <ReadingShelf key={selectedId ?? "shelf"} selectedId={selectedId} />
     </>
   );
 }
