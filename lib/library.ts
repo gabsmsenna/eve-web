@@ -12,6 +12,15 @@ export const librarySchema = z.object({
   title: z.string().trim().min(1, "Informe um título.").max(160),
   status: z.enum(["planned", "active", "done"]),
   nextAction: z.string().trim().max(240),
+  author: z.string().trim().max(160).default(""),
+  isbn: z.string().trim().max(20).default(""),
+  totalPages: z.number().int().min(1).nullable().default(null),
+  currentPage: z.number().int().min(0).nullable().default(null),
+  startedAt: z.string().nullable().default(null),
+  completedAt: z.string().nullable().default(null),
+  notes: z.string().trim().max(2000).default(""),
+  coverUrl: z.string().url().nullable().default(null),
+  coverId: z.string().nullable().default(null),
   updatedAt: z.string(),
 });
 
