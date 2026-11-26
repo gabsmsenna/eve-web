@@ -5,7 +5,8 @@ test("Hoje destaca o material em andamento depois de recarregar", async ({ page 
   await page.getByRole("button", { name: "Adicionar material" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Título").fill("PostgreSQL na prática");
-  await dialog.getByLabel("Estado").selectOption("active");
+  await dialog.getByRole("combobox", { name: "Estado" }).click();
+  await page.getByRole("option", { name: "Em andamento" }).click();
   await dialog.getByLabel("Próxima ação").fill("Revisar índices");
   await dialog.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByRole("heading", { name: "PostgreSQL na prática" })).toBeVisible();

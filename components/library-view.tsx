@@ -2,8 +2,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, GraduationCap, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { sections, statuses, librarySchema, type LibraryItem, type LibrarySection } from "@/lib/library";
 import { updateLibrary, useLibrary } from "@/lib/use-library";
 
@@ -78,9 +80,14 @@ function ItemEditor({ section, item }: { section: LibrarySection; item?: Library
             </div>
             <div className="grid gap-2">
               <Label htmlFor="item-status">Estado</Label>
-              <select id="item-status" name="status" defaultValue={item?.status ?? "planned"} className="h-10 rounded-md border border-input bg-card px-3 text-sm">
-                {Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
+              <Select name="status" defaultValue={item?.status ?? "planned"}>
+                <SelectTrigger id="item-status" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {Object.entries(statuses).map(([id, label]) => <SelectItem key={id} value={id}>{label}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="item-next">Próxima ação</Label>
@@ -142,11 +149,17 @@ export function LibraryView({ section, selectedId }: { section: LibrarySection; 
           ))}
         </ul>
       ) : (
-        <div className="rounded-xl border bg-card px-6 py-14 text-center">
-          <Icon className="mx-auto size-7 text-accent-foreground" aria-hidden="true" />
-          <h2 className="mt-3 font-semibold">{items.length ? "Nenhum item neste estado" : `Nenhum ${singular} cadastrado`}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{items.length ? "Escolha outro estado para consultar sua lista." : `Adicione um ${singular} para começar sua lista.`}</p>
-        </div>
+        <Empty className="rounded-xl border border-solid bg-card px-6 py-14">
+          <EmptyHeader>
+            <EmptyMedia>
+              <Icon className="size-7 text-accent-foreground" aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle>
+              <h2>{items.length ? "Nenhum item neste estado" : `Nenhum ${singular} cadastrado`}</h2>
+            </EmptyTitle>
+            <EmptyDescription>{items.length ? "Escolha outro estado para consultar sua lista." : `Adicione um ${singular} para começar sua lista.`}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       )}
     </div>
   );
