@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "chroma_key": {
+    "hex": "#FF00FF",
+    "rgb": [
+      255,
+      0,
+      255
+    ],
+    "threshold": 96.0
+  },
+  "rows": [
+    {
+      "state": "running",
+      "frames": [
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/00.png",
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/01.png",
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/02.png",
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/03.png",
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/04.png",
+        "/workspace/scratch/effc00f4bb17/eve/qa/rows/running/frames/running/05.png"
+      ],
+      "method": "components"
+    }
+  ]
+}

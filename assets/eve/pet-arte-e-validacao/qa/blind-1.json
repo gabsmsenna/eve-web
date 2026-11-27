@@ -1,0 +1,16 @@
+{"pairs":[
+{"pair":"horizontal-1","A":"screen-left","B":"screen-right","reason":"A's nose and facial features sit left of the exposed right earcup. B's face projects right of the exposed left earcup."},
+{"pair":"horizontal-2","A":"screen-left","B":"screen-right","reason":"A shows a compressed screen-left eye and a prominent screen-right earcup. B shows a compressed screen-right eye and an exposed screen-left earcup."},
+{"pair":"horizontal-3","A":"screen-left","B":"screen-right","reason":"A's nose and chin shift toward the left edge of the bob. B's nose and chin shift toward the right edge."},
+{"pair":"horizontal-4","A":"screen-right","B":"screen-left","reason":"A's face sits right of the fully exposed left earcup. B's face sits left of the fully exposed right earcup."},
+{"pair":"horizontal-5","A":"screen-left","B":"screen-right","reason":"A has the smaller eye on screen-left and the prominent cup on screen-right. B has the visible facial features toward screen-right and the prominent cup on screen-left."},
+{"pair":"horizontal-6","A":"screen-left","B":"screen-right","reason":"A's eyes and nose sit left of the head center, with the right cup visible. B has its near eye and nose to the right of the prominent left cup."},
+{"pair":"horizontal-7","A":"screen-left","B":"screen-right","reason":"A's face is nearer frontal but its screen-left eye and earcup are more compressed. B's facial features shift right and the right eye narrows to a sliver."},
+{"pair":"vertical-1","A":"up","B":"down","reason":"A shows the underside of the chin with eyes high in the head. B shows more crown and bangs, with eyes low in the head."},
+{"pair":"vertical-2","A":"up","B":"down","reason":"A's chin is lifted and its eyes sit high under the fringe. B's forehead and crown dominate while the eyes and chin dip."},
+{"pair":"vertical-3","A":"up","B":"down","reason":"A shows the raised chin and fuller lower face. B exposes the top band arc and places the eyes low under the bangs."},
+{"pair":"vertical-4","A":"up","B":"down","reason":"A's face is slightly raised with the eyes higher relative to the earcup. B shows more of the headband over the crown and eyes below the earcup center."},
+{"pair":"vertical-5","A":"up","B":"down","reason":"A lifts the face with the chin underside visible. B tucks the chin and exposes a broad section of crown."},
+{"pair":"vertical-6","A":"down","B":"up","reason":"A's crown and bangs take up more of the head, with the eyes low. B's eyes sit higher and the chin tilts upward."},
+{"pair":"vertical-7","A":"down","B":"up","reason":"A's lowered eyes sit below the earcup center under a prominent crown. B's eyes sit higher and the chin and face lift slightly."}
+]}

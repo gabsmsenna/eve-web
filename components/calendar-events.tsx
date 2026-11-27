@@ -1,4 +1,6 @@
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown, CircleAlert } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { CalendarEvent } from "@/lib/calendar-contract";
 import { calendarEventTime, upcomingCalendarEvents, type CalendarDayView } from "@/lib/google-calendar";
 
@@ -51,7 +53,17 @@ function EventDetails({ event }: { event: CalendarEvent }) {
   );
 }
 
-export function CalendarEvents({ calendar, day, upcomingFrom }: { calendar: CalendarDayView; day: string; upcomingFrom?: Date }) {
+export function CalendarEvents({
+  calendar,
+  day,
+  upcomingFrom,
+  statusDisplay = "inline",
+}: {
+  calendar: CalendarDayView;
+  day: string;
+  upcomingFrom?: Date;
+  statusDisplay?: "inline" | "panel";
+}) {
   const events = calendar.status === "ready"
     ? upcomingFrom ? upcomingCalendarEvents(calendar.events, upcomingFrom) : calendar.events
     : [];
@@ -78,6 +90,32 @@ export function CalendarEvents({ calendar, day, upcomingFrom }: { calendar: Cale
     unavailable: "Não foi possível atualizar os compromissos",
     ready: upcomingFrom ? "Sem próximos compromissos hoje" : "Sem compromissos neste dia",
   }[calendar.status];
+
+  if (statusDisplay === "panel") {
+    switch (calendar.status) {
+      case "ready":
+        return (
+          <Empty className="px-4 py-6 md:p-6">
+            <EmptyHeader>
+              <EmptyMedia variant="icon"><CalendarDays aria-hidden /></EmptyMedia>
+              <EmptyTitle className="text-sm text-muted-foreground">{message}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        );
+      case "loading":
+        return <p role="status" className="py-3 text-sm text-muted-foreground">{message}</p>;
+      default:
+        return (
+          <Alert
+            variant={calendar.status === "unavailable" ? "destructive" : "default"}
+            role={calendar.status === "unavailable" ? "alert" : "status"}
+          >
+            <CircleAlert aria-hidden />
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        );
+    }
+  }
 
   return (
     <p className="flex items-center gap-2 py-3 text-sm text-muted-foreground">

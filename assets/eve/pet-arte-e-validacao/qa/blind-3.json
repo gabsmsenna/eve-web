@@ -1,0 +1,18 @@
+{
+  "pairs": [
+    {"pair":"horizontal-1","A":"screen-left","B":"screen-right","reason":"The nose and mouth sit left of the prominent right earcup in A and right of the prominent left earcup in B."},
+    {"pair":"horizontal-2","A":"screen-left","B":"screen-right","reason":"The far eye narrows at the left edge in A and at the right edge in B."},
+    {"pair":"horizontal-3","A":"screen-left","B":"screen-right","reason":"The projecting cheek and nose shift left in A and right in B, with the nearer earcup on the opposite side."},
+    {"pair":"horizontal-4","A":"screen-right","B":"screen-left","reason":"The exposed earcup and broader near eye are on the left in A and on the right in B."},
+    {"pair":"horizontal-5","A":"screen-left","B":"screen-right","reason":"The nose and chin project left in A and right in B, and the opposite earcup is fully exposed."},
+    {"pair":"horizontal-6","A":"screen-left","B":"screen-right","reason":"The far eye appears at the left hairline in A and the right hairline in B."},
+    {"pair":"horizontal-7","A":"screen-left","B":"screen-right","reason":"A is nearly frontal, but its left eye is narrower and its right earcup is more visible. In B the nose shifts right and the left earcup is fully visible."},
+    {"pair":"vertical-1","A":"up","B":"down","reason":"A shows the underside of the chin and eyes high on the face. B shows more crown, with the eyes beneath the low fringe."},
+    {"pair":"vertical-2","A":"up","B":"down","reason":"A exposes a raised jaw and lower face. B exposes the crown and tucks the chin toward the collar."},
+    {"pair":"vertical-3","A":"up","B":"down","reason":"A has a raised chin and tall visible eye openings. B has eyes low under the fringe and a lowered chin."},
+    {"pair":"vertical-4","A":"up","B":"down","reason":"A has a slightly raised jaw with open eyes high on the head. B shows more crown and lower eye openings partly masked by the fringe."},
+    {"pair":"vertical-5","A":"up","B":"down","reason":"A shows the jaw underside and a raised nose. B shows the crown and fringe extending down toward its lowered eyes."},
+    {"pair":"vertical-6","A":"down","B":"up","reason":"A shows the top of the head and a tucked chin. B raises the jaw and exposes the eye openings and underside of the chin."},
+    {"pair":"vertical-7","A":"down","B":"up","reason":"A has a low brow line and tucked chin. B has a modestly raised chin and more exposed, higher-set eye openings."}
+  ]
+}

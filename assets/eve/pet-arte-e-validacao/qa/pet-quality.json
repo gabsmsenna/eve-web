@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "atlas": "/workspace/scratch/effc00f4bb17/eve/final/spritesheet-extended.png",
+  "encoded_bytes": 2679706,
+  "sha256": "047adedaed6eb5956854d1769e62b9a86758506db54032dbc9fa9b7d106875de",
+  "jump": {
+    "idle_baseline": 202,
+    "jump_baselines": [
+      202,
+      190,
+      165,
+      190,
+      202
+    ],
+    "airborne_lift_pixels": 37,
+    "landing_delta_pixels": 0
+  },
+  "look_registration": {
+    "neutral_center_x": 95.5,
+    "look_centers_x": [
+      94.0,
+      94.5,
+      94.5,
+      94.5,
+      95.0,
+      95.0,
+      95.5,
+      95.0,
+      94.0,
+      93.5,
+      93.5,
+      93.0,
+      93.5,
+      93.5,
+      93.5,
+      93.5
+    ],
+    "look_widths": [
+      92,
+      91,
+      91,
+      91,
+      92,
+      90,
+      91,
+      90,
+      88,
+      87,
+      87,
+      86,
+      87,
+      87,
+      87,
+      87
+    ],
+    "maximum_center_drift_pixels": 2.5,
+    "maximum_width_ratio": 1.069767441860465
+  },
+  "errors": [],
+  "warnings": [
+    "look direction 067.5 accepted with a reviewed warning",
+    "look direction 157.5 accepted with a reviewed warning",
+    "look direction 202.5 accepted with a reviewed warning",
+    "look direction 292.5 accepted with a reviewed warning",
+    "look direction 337.5 accepted with a reviewed warning",
+    "157.5->180 diff is a local outlier (1872 pixels vs neighbor average 997)",
+    "337.5->000 diff is a local outlier (1937 pixels vs neighbor average 943)"
+  ]
+}

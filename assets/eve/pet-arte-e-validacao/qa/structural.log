@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "file": "/workspace/scratch/effc00f4bb17/eve/final/spritesheet-extended.png",
+  "encoded_bytes": 2679706,
+  "sha256": "047adedaed6eb5956854d1769e62b9a86758506db54032dbc9fa9b7d106875de",
+  "format": "PNG",
+  "mode": "RGBA",
+  "columns": 8,
+  "rows": 11,
+  "sprite_version_number": 2,
+  "width": 1536,
+  "height": 2288,
+  "transparent_rgb_residue_pixels": 0,
+  "errors": [],
+  "warnings": []
+}

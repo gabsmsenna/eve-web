@@ -20,11 +20,11 @@ Use two-space indentation, double quotes, and semicolons in TypeScript. Use keba
 
 ## Testing
 
-Name browser tests `tests/<feature>.spec.ts` and use descriptive behavior-based titles. Prefer Playwright role and label locators. Run `pnpm exec playwright install chromium` once, then run `pnpm build` and `pnpm test:e2e`. Playwright starts the built frontend on port 3017 and the API on port 3018. Set `EVE_CHROMIUM_PATH` to use an existing Chromium installation.
+Follow test-driven development (TDD) for behavior changes: write or update a test that captures the expected behavior, run it and confirm it fails for the intended reason, implement the change, then rerun the test and confirm it passes. Add regression coverage for bug fixes, and update tests when requirements change. Name browser tests `tests/<feature>.spec.ts` and use descriptive behavior-based titles. Prefer Playwright role and label locators. Run `pnpm exec playwright install chromium` once, then run `pnpm build` and `pnpm test:e2e`. Playwright starts the built frontend on port 3017 and the API on port 3018. Set `EVE_CHROMIUM_PATH` to use an existing Chromium installation.
 
 ## Commits and Pull Requests
 
-Use short, imperative commit subjects. In pull requests, describe the behavior change, report the checks you ran, link the related issue when available, and include screenshots for visible changes.
+Use Conventional Commits for commit messages, following `<type>(<scope>): <description>` (for example, `feat(calendar): add event reminders` or `fix(auth): handle expired sessions`). Keep the description short and imperative. In pull requests, describe the behavior change, report the checks you ran, link the related issue when available, and include screenshots for visible changes.
 
 ## Local Configuration
 
