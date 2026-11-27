@@ -13,12 +13,15 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
+// biome-ignore syntax/correctness/noTypeOnlyImportAttributes: TypeScript needs this attribute to resolve AI SDK ESM types.
 import type { UIMessage } from "ai" with { "resolution-mode": "import" };
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { eveVoiceTranscribeRequestSchema } from "../../../lib/eve-agent-contract";
 import { LocalDashboardGuard } from "../persistence/dashboard.controller";
 import { EveAgentService } from "./eve-agent.service";
 import { EveChatRepository } from "./eve-chat.repository";
+import { EveVoiceService } from "./eve-voice.service";
 
 const chatBodySchema = z.object({
   id: z.string().min(1).optional(),
@@ -31,7 +34,9 @@ const chatBodySchema = z.object({
 export class EveAgentController {
   constructor(
     @Inject(EveAgentService) private readonly agentService: EveAgentService,
-    @Inject(EveChatRepository) private readonly chatRepository: EveChatRepository,
+    @Inject(EveChatRepository)
+    private readonly chatRepository: EveChatRepository,
+    @Inject(EveVoiceService) private readonly voiceService: EveVoiceService,
   ) {}
 
   @Get("conversations/latest")
@@ -53,7 +58,11 @@ export class EveAgentController {
   }
 
   @Post("chat")
-  async chat(@Req() request: Request, @Res() response: Response, @Body() body: unknown) {
+  async chat(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Body() body: unknown,
+  ) {
     const parsed = chatBodySchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException("Mensagem inválida.");
 
@@ -78,5 +87,22 @@ export class EveAgentController {
   @Header("Cache-Control", "no-store")
   cancelAction(@Param("id") id: string) {
     return this.agentService.cancelPendingAction(id);
+  }
+
+  @Post("voice/transcribe")
+  @Header("Cache-Control", "no-store")
+  transcribe(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body() body: unknown,
+  ) {
+    const parsed = eveVoiceTranscribeRequestSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException("Áudio inválido.");
+    return this.voiceService.transcribe(
+      request,
+      response,
+      parsed.data.audioBase64,
+      parsed.data.mimeType,
+    );
   }
 }

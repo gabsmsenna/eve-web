@@ -2,6 +2,22 @@ import { z } from "zod";
 
 export const eveSettingsPath = "/configuracoes";
 export const eveChatRetentionDays = 7;
+export const eveVoiceMaxBytes = 5 * 1024 * 1024;
+export const eveVoiceMaxSeconds = 60;
+
+export const eveVoiceTranscribeRequestSchema = z.object({
+  audioBase64: z
+    .string()
+    .min(1)
+    .max(Math.ceil(eveVoiceMaxBytes / 3) * 4 + 16),
+  mimeType: z
+    .string()
+    .regex(/^audio\/[a-z0-9.+-]+(?:;\s*codecs=[a-z0-9.,_-]+)?$/i),
+});
+
+export const eveVoiceTranscribeResponseSchema = z.object({
+  text: z.string(),
+});
 
 const eveAuthFailure = z.object({
   status: z.enum(["unconfigured", "disconnected", "expired", "unavailable"]),
@@ -14,10 +30,12 @@ const eveAuthWrongAddress = z.object({
 
 const eveAuthConnected = z.object({
   status: z.literal("connected"),
-  account: z.object({
-    email: z.string().optional(),
-    name: z.string().optional(),
-  }).optional(),
+  account: z
+    .object({
+      email: z.string().optional(),
+      name: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const eveAuthConnectionSchema = z.union([
@@ -37,8 +55,14 @@ export const eveWriteToolNames = [
 
 export type EveWriteToolName = (typeof eveWriteToolNames)[number];
 
-export const evePendingActionStatusSchema = z.enum(["pending", "confirmed", "cancelled"]);
-export type EvePendingActionStatus = z.infer<typeof evePendingActionStatusSchema>;
+export const evePendingActionStatusSchema = z.enum([
+  "pending",
+  "confirmed",
+  "cancelled",
+]);
+export type EvePendingActionStatus = z.infer<
+  typeof evePendingActionStatusSchema
+>;
 
 export const evePendingActionSchema = z.object({
   id: z.string(),

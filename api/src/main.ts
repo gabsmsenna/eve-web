@@ -2,17 +2,32 @@ import "reflect-metadata";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { GoogleCalendarController } from "./google-calendar/google-calendar.controller";
 import { EveAgentController } from "./eve-agent/eve-agent.controller";
 import { EveAgentService } from "./eve-agent/eve-agent.service";
 import { EveAuthController } from "./eve-agent/eve-auth.controller";
 import { EveChatRepository } from "./eve-agent/eve-chat.repository";
-import { DashboardController, LocalDashboardGuard } from "./persistence/dashboard.controller";
+import { EveVoiceService } from "./eve-agent/eve-voice.service";
+import { GoogleCalendarController } from "./google-calendar/google-calendar.controller";
+import {
+  DashboardController,
+  LocalDashboardGuard,
+} from "./persistence/dashboard.controller";
 import { DashboardRepository } from "./persistence/dashboard.repository";
 
 @Module({
-  controllers: [GoogleCalendarController, DashboardController, EveAuthController, EveAgentController],
-  providers: [DashboardRepository, LocalDashboardGuard, EveChatRepository, EveAgentService],
+  controllers: [
+    GoogleCalendarController,
+    DashboardController,
+    EveAuthController,
+    EveAgentController,
+  ],
+  providers: [
+    DashboardRepository,
+    LocalDashboardGuard,
+    EveChatRepository,
+    EveAgentService,
+    EveVoiceService,
+  ],
 })
 class AppModule {}
 
