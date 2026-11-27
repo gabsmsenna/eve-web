@@ -22,6 +22,9 @@ export default defineConfig({
         EVE_GOOGLE_CALENDAR_ORIGIN: baseURL,
         GOOGLE_CALENDAR_CLIENT_ID: "eve-test-client",
         GOOGLE_CALENDAR_CLIENT_SECRET: "eve-test-secret",
+        EVE_CHATGPT_ORIGIN: baseURL,
+        EVE_CHATGPT_COOKIE_SECRET: "eve-chatgpt-test-secret",
+        EVE_AGENT_PROVIDER: "mock",
       },
     },
     {

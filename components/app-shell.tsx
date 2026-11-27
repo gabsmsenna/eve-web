@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import { ThemeProvider, useTheme } from "next-themes";
 import { BookOpen, CalendarDays, GraduationCap, House, ListChecks, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { loadDashboard, useDashboard } from "@/lib/dashboard-store";
+import { EveAgentWidget } from "@/components/eve-agent-widget";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -121,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
+      <EveAgentWidget />
     </ThemeProvider>
   );
 }

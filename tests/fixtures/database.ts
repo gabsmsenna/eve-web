@@ -15,6 +15,14 @@ export const test = base.extend<{ database: void }>({
     const pool = new Pool({ connectionString: testDatabaseUrl });
     try {
       await pool.query("TRUNCATE eve_habits, eve_library RESTART IDENTITY");
+      await pool.query(`
+        DO $$
+        BEGIN
+          IF to_regclass('eve_chat_conversations') IS NOT NULL THEN
+            TRUNCATE eve_chat_conversations CASCADE;
+          END IF;
+        END $$;
+      `);
       await use();
     } finally {
       await pool.end();

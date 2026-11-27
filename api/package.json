@@ -9,9 +9,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.125",
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
     "@nestjs/platform-express": "^11",
+    "ai": "^7.0.183",
+    "jose": "^6.2.18",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2",
     "rxjs": "^7",

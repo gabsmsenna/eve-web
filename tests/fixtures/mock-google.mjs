@@ -1,9 +1,31 @@
 const originalFetch = globalThis.fetch;
 const scope = "https://www.googleapis.com/auth/calendar.events.readonly";
 const refreshToken = "test-refresh-token";
+const chatGptRefreshToken = "test-chatgpt-refresh-token";
 
 globalThis.fetch = async (input, options) => {
   const url = new URL(input);
+  if (url.origin === "https://auth.openai.com" && url.pathname === "/api/accounts/oauth/token") {
+    const params = new URLSearchParams(options?.body);
+    if (params.get("grant_type") === "authorization_code"
+      && params.get("client_id") === "oaiapp_test_client"
+      && params.get("code") === "test-chatgpt-code"
+      && params.get("code_verifier")
+      && params.get("redirect_uri") === process.env.EVE_CHATGPT_ORIGIN + "/api/eve/auth/callback") {
+      return Response.json({
+        access_token: "test-chatgpt-access-token",
+        refresh_token: chatGptRefreshToken,
+        expires_in: 3600,
+      });
+    }
+    if (params.get("grant_type") === "refresh_token" && params.get("refresh_token") === chatGptRefreshToken) {
+      return Response.json({
+        access_token: "test-chatgpt-access-token",
+        expires_in: 3600,
+      });
+    }
+    return Response.json({ error: "invalid_grant" }, { status: 400 });
+  }
   if (url.origin === "https://oauth2.googleapis.com" && url.pathname === "/token") {
     const params = new URLSearchParams(options?.body);
     if (params.get("grant_type") === "authorization_code"
