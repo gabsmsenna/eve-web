@@ -1,42 +1,38 @@
-import { useSyncExternalStore } from "react";
-import { librarySchema, type LibraryItem } from "@/lib/library";
-
-const KEY = "eve:library:v1";
-const UPDATE = "eve:library:update";
-const EMPTY: LibraryItem[] = [];
-let lastRaw: string | null | undefined;
-let lastItems = EMPTY;
-
-function readLibrary() {
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw !== lastRaw) {
-      const parsed = librarySchema.array().safeParse(raw ? JSON.parse(raw) : []);
-      lastRaw = raw;
-      lastItems = parsed.success ? parsed.data : EMPTY;
-    }
-    return lastItems;
-  } catch {
-    return EMPTY;
-  }
-}
-
-function subscribe(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(UPDATE, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(UPDATE, callback);
-  };
-}
+import { encodeCover, requestData, useDashboard, writeDashboard } from "@/lib/dashboard-store";
+import { librarySchema, type LibraryItem, type ReadingNote } from "@/lib/library";
 
 export function useLibrary() {
-  return useSyncExternalStore(subscribe, readLibrary, () => EMPTY);
+  return useDashboard().library;
 }
 
-export function updateLibrary(update: (items: LibraryItem[]) => LibraryItem[]) {
-  const raw = window.localStorage.getItem(KEY);
-  const items = librarySchema.array().parse(raw ? JSON.parse(raw) : []);
-  window.localStorage.setItem(KEY, JSON.stringify(update(items)));
-  window.dispatchEvent(new Event(UPDATE));
+export async function saveLibraryItem(item: LibraryItem, editing: boolean, coverFile: File | null) {
+  const cover = coverFile ? await encodeCover(coverFile) : undefined;
+  const saved = await writeDashboard("library", async () => {
+    const path = editing ? `/library/${encodeURIComponent(item.id)}` : "/library";
+    const response = await requestData(path, editing ? "PUT" : "POST", { item, cover });
+    return librarySchema.parse(await response.json());
+  }, item.id);
+  if (!saved) throw new Error("Não foi possível salvar.");
+  return saved;
+}
+
+export async function deleteLibraryItem(id: string) {
+  await writeDashboard("library", async () => {
+    await requestData(`/library/${encodeURIComponent(id)}`, "DELETE");
+    return null;
+  }, id);
+}
+
+export async function setReadingProgress(id: string, currentPage: number) {
+  await writeDashboard("library", async () => {
+    const response = await requestData(`/library/${encodeURIComponent(id)}/progress`, "PATCH", { currentPage });
+    return librarySchema.parse(await response.json());
+  }, id);
+}
+
+export async function addReadingNote(id: string, note: ReadingNote) {
+  await writeDashboard("library", async () => {
+    const response = await requestData(`/library/${encodeURIComponent(id)}/notes`, "POST", note);
+    return librarySchema.parse(await response.json());
+  }, id);
 }

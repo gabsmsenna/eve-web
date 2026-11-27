@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { BookOpen, GraduationCap, Plus, Search, Upload, X } from "lucide-react";
+import { BookOpen, GraduationCap, Pencil, Plus, Search, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
@@ -7,19 +7,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { todayInEve } from "@/lib/dates";
-import { CoverSearchRateLimitError, deleteLibraryCover, getBookPageCount, getLibraryCover, saveLibraryCover, searchBookCovers, type BookCoverResult } from "@/lib/library-covers";
+import { CoverSearchRateLimitError, getBookPageCount, searchBookCovers, type BookCoverResult } from "@/lib/library-covers";
 import { sections, statuses, librarySchema, type LibraryItem, type LibrarySection } from "@/lib/library";
-import { updateLibrary, useLibrary } from "@/lib/use-library";
+import { libraryCoverPath } from "@/lib/persistence-contract";
+import { deleteLibraryItem, saveLibraryItem, setReadingProgress, useLibrary } from "@/lib/use-library";
 
-export function ItemEditor({ section, item, onSaved, trigger }: {
+export function ItemEditor({ section, item, onSaved, trigger, details }: {
   section: LibrarySection;
   item?: LibraryItem;
   onSaved?: (item: LibraryItem) => void;
   trigger?: ReactElement;
+  details?: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const draftId = useRef("");
   const [removing, setRemoving] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<BookCoverResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -54,7 +59,9 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
     setOpen(value);
     setError("");
     setRemoving(false);
+    setEditing(false);
     if (value) {
+      draftId.current = item?.id ?? crypto.randomUUID();
       setCoverUrl(item?.coverUrl ?? null);
       setCoverId(item?.coverId ?? null);
       setCoverFile(null);
@@ -137,7 +144,7 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (editionRequest.current) return;
+    if (editionRequest.current || saving) return;
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const totalPages = form.get("totalPages") ? Number(form.get("totalPages")) : null;
@@ -150,12 +157,12 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
       setError("Informe o total de páginas para registrar o progresso.");
       return;
     }
+    setError("");
+    setSaving(true);
     try {
-      let nextCoverId = coverId;
-      if (coverFile) nextCoverId = await saveLibraryCover(coverFile);
       const status = form.get("status") as LibraryItem["status"];
       const result = librarySchema.safeParse({
-        id: item?.id ?? window.crypto.randomUUID(),
+        id: draftId.current,
         section,
         title: form.get("title"),
         status,
@@ -172,40 +179,43 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
           : null,
         notes: section === "reading" ? form.get("notes") ?? "" : "",
         coverUrl,
-        coverId: nextCoverId,
+        coverId,
         updatedAt: new Date().toISOString(),
       });
       if (!result.success) {
-        if (coverFile && nextCoverId) void deleteLibraryCover(nextCoverId).catch(() => undefined);
         setError(result.error.issues[0].message);
         return;
       }
-      updateLibrary(items => item
-        ? items.map(existing => existing.id === item.id ? result.data : existing)
-        : [...items, result.data]);
-      if (item?.coverId && item.coverId !== nextCoverId) void deleteLibraryCover(item.coverId).catch(() => undefined);
+      const saved = await saveLibraryItem(result.data, Boolean(item), coverFile);
       changeOpen(false);
-      onSaved?.(result.data);
+      onSaved?.(saved);
     } catch {
-      setError("Não foi possível salvar. Confira o armazenamento do navegador e tente novamente.");
+      setError("Não foi possível salvar. Tente novamente.");
+    } finally {
+      setSaving(false);
     }
   }
 
   async function remove() {
+    if (!item || saving) return;
+    setSaving(true);
+    setError("");
     try {
-      updateLibrary(items => items.filter(existing => existing.id !== item?.id));
-      if (item?.coverId) void deleteLibraryCover(item.coverId).catch(() => undefined);
+      await deleteLibraryItem(item.id);
       changeOpen(false);
     } catch {
       setError("Não foi possível excluir. Tente novamente.");
+    } finally {
+      setSaving(false);
     }
   }
 
-  const preview = previewUrl ?? coverUrl;
+  const preview = previewUrl ?? coverUrl ?? libraryCoverPath({ id: draftId.current, coverId });
+  const showingDetails = item && details && !editing;
   const statusField = <div className="grid gap-2"><Label htmlFor="item-status">Estado</Label><Select name="status" defaultValue={item?.status ?? "planned"}><SelectTrigger id="item-status" className="w-full"><SelectValue /></SelectTrigger><SelectContent position="popper">{Object.entries(statuses).map(([id, label]) => <SelectItem key={id} value={id}>{label}</SelectItem>)}</SelectContent></Select></div>;
 
   return (
-    <Dialog open={open} onOpenChange={changeOpen}>
+    <Dialog open={open} onOpenChange={value => { if (!saving) changeOpen(value); }}>
       <DialogTrigger asChild>
         {trigger ?? (item
           ? <Button variant="outline" aria-label={`Editar ${item.title}`}>Editar</Button>
@@ -213,19 +223,26 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{removing ? `Excluir ${singular}?` : `${item ? "Editar" : "Adicionar"} ${singular}`}</DialogTitle>
-          <DialogDescription>{removing ? `“${item?.title}” será removido da sua lista.` : "Registre os detalhes e escolha uma capa, se quiser."}</DialogDescription>
+          <DialogTitle>{showingDetails ? item.title : removing ? `Excluir ${singular}?` : `${item ? "Editar" : "Adicionar"} ${singular}`}</DialogTitle>
+          <DialogDescription>{showingDetails ? statuses[item.status] : removing ? `“${item?.title}” será removido da sua lista.` : "Registre os detalhes e escolha uma capa, se quiser."}</DialogDescription>
         </DialogHeader>
-        {removing ? (
+        {showingDetails ? (
+          <>
+            {details}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditing(true)}><Pencil aria-hidden="true" />Editar</Button>
+            </DialogFooter>
+          </>
+        ) : removing ? (
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setRemoving(false)}>Voltar</Button>
-            <Button type="button" className="bg-destructive text-white dark:text-background" onClick={remove}>Excluir</Button>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => setRemoving(false)}>Voltar</Button>
+            <Button type="button" className="bg-destructive text-white dark:text-background" disabled={saving} onClick={remove}>Excluir</Button>
           </DialogFooter>
         ) : (
           <form onSubmit={save} className="grid gap-5">
             <div className="grid gap-2">
               <Label htmlFor="item-title">Título</Label>
-              <Input id="item-title" name="title" required maxLength={160} defaultValue={item?.title} />
+              <Input id="item-title" name="title" required maxLength={160} defaultValue={item?.title} autoFocus={editing} />
             </div>
             {section === "reading" && <>
               <div className="grid gap-2">
@@ -269,7 +286,7 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
                     if (!file) return;
                     setCoverFile(file);
                     setCoverUrl(null);
-                    setCoverId(null);
+                    setCoverId(crypto.randomUUID());
                     setError("");
                   }} />
                 </label>
@@ -283,8 +300,8 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
               <div className="grid gap-2"><Label htmlFor="item-next">Próxima ação</Label><Input id="item-next" name="nextAction" maxLength={240} defaultValue={item?.nextAction} /></div>
             </>}
             <DialogFooter>
-              {item && <Button type="button" variant="ghost" className="text-destructive sm:mr-auto" onClick={() => setRemoving(true)}>Excluir</Button>}
-              <Button type="submit" disabled={loadingPages}>{loadingPages ? "Buscando páginas…" : "Salvar"}</Button>
+              {item && <Button type="button" variant="ghost" className="text-destructive sm:mr-auto" disabled={saving} onClick={() => setRemoving(true)}>Excluir</Button>}
+              <Button type="submit" disabled={loadingPages || saving}>{loadingPages ? "Buscando páginas…" : "Salvar"}</Button>
             </DialogFooter>
           </form>
         )}
@@ -296,29 +313,7 @@ export function ItemEditor({ section, item, onSaved, trigger }: {
 
 export function Cover({ item, className = "size-[4.5rem]" }: { item: LibraryItem; className?: string }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [localUrl, setLocalUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!item.coverId) {
-      setLocalUrl(null);
-      return;
-    }
-    let objectUrl: string | undefined;
-    let active = true;
-    getLibraryCover(item.coverId).then(blob => {
-      if (blob && active) {
-        objectUrl = URL.createObjectURL(blob);
-        setLocalUrl(objectUrl);
-      }
-    }).catch(() => {
-      if (active) setLocalUrl(null);
-    });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [item.coverId]);
-
-  const src = item.coverUrl ?? localUrl;
+  const src = item.coverUrl ?? libraryCoverPath(item);
   return (
     <span className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground ${className}`}>
       {src && src !== failedSrc ? (
@@ -332,18 +327,30 @@ export function Cover({ item, className = "size-[4.5rem]" }: { item: LibraryItem
 
 export function ReadingProgress({ item }: { item: LibraryItem }) {
   const [page, setPage] = useState(item.currentPage ?? 0);
+  const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
   useEffect(() => setPage(item.currentPage ?? 0), [item.currentPage]);
   if (item.status !== "active" || !item.totalPages) return null;
   const percent = Math.min(100, Math.round(((item.currentPage ?? 0) / item.totalPages) * 100));
-  function savePage(event: FormEvent<HTMLFormElement>) {
+  async function savePage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const currentPage = Math.min(item.totalPages!, Math.max(0, page));
-    updateLibrary(items => items.map(existing => existing.id === item.id ? { ...existing, currentPage, updatedAt: new Date().toISOString() } : existing));
+    if (saving) return;
+    setSaving(true);
+    setError(false);
+    try {
+      const currentPage = Math.min(item.totalPages!, Math.max(0, page));
+      await setReadingProgress(item.id, currentPage);
+    } catch {
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   }
   return <div className="mt-3 min-w-0">
     <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>Página {item.currentPage ?? 0} de {item.totalPages}</span><span>{percent}%</span></div>
     <progress aria-label={`Progresso de ${item.title}`} value={percent} max="100" className="h-2 w-full accent-primary" />
-    <form onSubmit={savePage} className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><Label className="col-span-2 text-xs" htmlFor={`page-${item.id}`}>Atualizar página</Label><Input id={`page-${item.id}`} type="number" min="0" max={item.totalPages} value={page} onChange={event => setPage(Number(event.target.value))} className="h-8" /><Button type="submit" variant="outline" className="h-8 px-2 text-xs">Salvar</Button></form>
+    <form onSubmit={savePage} className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><Label className="col-span-2 text-xs" htmlFor={`page-${item.id}`}>Atualizar página</Label><Input id={`page-${item.id}`} type="number" min="0" max={item.totalPages} value={page} onChange={event => setPage(Number(event.target.value))} className="h-8" /><Button type="submit" variant="outline" disabled={saving} className="h-8 px-2 text-xs">Salvar</Button></form>
+    {error && <p role="alert" className="mt-2 text-xs text-destructive">Não foi possível salvar o progresso. Tente novamente.</p>}
   </div>;
 }
 

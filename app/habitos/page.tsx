@@ -17,20 +17,27 @@ const HabitChartDemo = lazy(() => import("./habit-chart-demo"));
 
 function HabitForm({ onSave, onCancel }: { onSave: () => void; onCancel: () => void }) {
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [id] = useState(() => crypto.randomUUID());
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const fields = new FormData(event.currentTarget);
     const name = String(fields.get("name") ?? "").trim();
     if (!name) {
       setError("Informe o nome do hábito.");
       return;
     }
+    setSaving(true);
+    setError("");
     try {
-      addHabit(name, Number(fields.get("goal")), todayInEve());
+      await addHabit(id, name, Number(fields.get("goal")), todayInEve());
       onSave();
     } catch {
       setError("Não foi possível salvar o hábito. Tente novamente.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -49,8 +56,8 @@ function HabitForm({ onSave, onCancel }: { onSave: () => void; onCancel: () => v
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button type="submit">Salvar hábito</Button>
-        <Button type="button" variant="ghost" onClick={onCancel}>Cancelar</Button>
+        <Button type="submit" disabled={saving}>Salvar hábito</Button>
+        <Button type="button" variant="ghost" disabled={saving} onClick={onCancel}>Cancelar</Button>
       </div>
     </form>
   );

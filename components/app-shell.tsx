@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ThemeProvider, useTheme } from "next-themes";
 import { BookOpen, CalendarDays, GraduationCap, House, ListChecks, Menu, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { loadDashboard, useDashboard } from "@/lib/dashboard-store";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -90,6 +91,13 @@ function MobileNavigation() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { status } = useDashboard();
+  useEffect(() => {
+    void loadDashboard();
+    const refresh = () => { void loadDashboard(); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:p-3">Ir para o conteúdo</a>
@@ -102,6 +110,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="min-w-0">
           <MobileNavigation />
           <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[82rem] px-5 py-7 sm:px-8 md:py-10 lg:px-12">
+            {status === "loading" && <p className="mb-4 text-sm text-muted-foreground">Carregando dados do Eve…</p>}
+            {status === "error" && (
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <p role="alert" className="text-sm text-destructive">Não foi possível carregar os dados do Eve.</p>
+                <Button variant="outline" onClick={loadDashboard}>Tentar novamente</Button>
+              </div>
+            )}
             {children}
           </main>
         </div>

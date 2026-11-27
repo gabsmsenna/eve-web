@@ -4,7 +4,13 @@ import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { GoogleCalendarController } from "./google-calendar/google-calendar.controller";
 
-@Module({ controllers: [GoogleCalendarController] })
+import { DashboardController, LocalDashboardGuard } from "./persistence/dashboard.controller";
+import { DashboardRepository } from "./persistence/dashboard.repository";
+
+@Module({
+  controllers: [GoogleCalendarController, DashboardController],
+  providers: [DashboardRepository, LocalDashboardGuard],
+})
 class AppModule {}
 
 async function bootstrap() {
@@ -15,6 +21,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.disable("x-powered-by");
+  app.useBodyParser("json", { limit: "12mb" });
   app.enableShutdownHooks();
   await app.listen(port, "127.0.0.1");
 }

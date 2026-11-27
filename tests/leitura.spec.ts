@@ -1,4 +1,70 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { todayInEve } from "../lib/dates";
+import { test } from "./fixtures/database";
+
+test("guarda notas datadas e mantém a formatação Markdown após reabrir a estante", async ({ page, browser, baseURL }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("eve:library:v1", JSON.stringify([
+      { id: "com-notas", title: "A hora da estrela" },
+      { id: "sem-notas", title: "Água viva" },
+    ].map(book => ({ section: "reading", status: "active", nextAction: "", updatedAt: "2026-11-01", ...book }))));
+  });
+  await page.goto("/leitura");
+  await page.getByRole("button", { name: "Ver detalhes de A hora da estrela" }).click();
+  const dialog = page.getByRole("dialog");
+  const notes = dialog.getByRole("list", { name: "Notas de leitura" });
+
+  await dialog.getByRole("button", { name: "Adicionar nota" }).click();
+  await expect(dialog.getByLabel("Data da nota")).toHaveValue(todayInEve());
+  await dialog.getByLabel("Data da nota").fill("2026-11-13");
+  await dialog.getByLabel("Texto da nota").fill("A primeira página muda de sentido na releitura.\nVoltar a esse trecho.");
+  await dialog.getByRole("button", { name: "Salvar nota" }).click();
+  await expect(notes.getByRole("listitem")).toHaveCount(1);
+
+  await dialog.getByRole("button", { name: "Adicionar nota" }).click();
+  await dialog.getByLabel("Data da nota").fill("2026-11-09");
+  await dialog.getByLabel("Texto da nota").fill([
+    "    trecho do capítulo",
+    "",
+    "# Voz do narrador",
+    "",
+    "Anotar a **mudança de tom**.",
+    "",
+    "- Relê o início",
+    "- Compara com o final",
+    "",
+    "[Ficha do livro](https://example.com/livro)",
+    "",
+    "<strong>HTML literal</strong>",
+  ].join("\n"));
+  await dialog.getByRole("button", { name: "Salvar nota" }).click();
+  await expect(notes.getByRole("heading", { name: "Voz do narrador" })).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Editar", exact: true }).click();
+  await dialog.getByLabel("Título", { exact: true }).fill("A hora da estrela, edição anotada");
+  await dialog.getByRole("button", { name: "Salvar", exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  const otherBrowser = await browser.newPage({ baseURL });
+  await otherBrowser.goto("/leitura");
+  await otherBrowser.getByRole("button", { name: "Ver detalhes de A hora da estrela, edição anotada" }).click();
+  const savedNotes = otherBrowser.getByRole("list", { name: "Notas de leitura" });
+  const postIts = savedNotes.locator(":scope > li");
+  await expect(postIts).toHaveCount(2);
+  await expect(postIts.first()).toHaveText(/13 de nov\. de 2026.*A primeira página muda de sentido na releitura\.\s+Voltar a esse trecho\./s);
+  const markdownNote = postIts.last();
+  await expect(markdownNote.locator("time")).toHaveAttribute("datetime", "2026-11-09");
+  await expect(markdownNote.getByRole("heading", { name: "Voz do narrador" })).toBeVisible();
+  await expect(markdownNote.locator("pre code")).toHaveText("trecho do capítulo");
+  await expect(markdownNote.locator("strong")).toHaveText("mudança de tom");
+  await expect(markdownNote.getByRole("listitem")).toHaveText(["Relê o início", "Compara com o final"]);
+  await expect(markdownNote.getByRole("link", { name: "Ficha do livro" })).toHaveAttribute("href", "https://example.com/livro");
+  await expect(markdownNote.getByText("<strong>HTML literal</strong>")).toBeVisible();
+  await otherBrowser.keyboard.press("Escape");
+  await otherBrowser.getByRole("button", { name: "Ver detalhes de Água viva" }).click();
+  await expect(otherBrowser.getByText("Nenhuma nota de leitura ainda.")).toBeVisible();
+  await otherBrowser.close();
+});
 
 test("oculta a próxima ação de livros no formulário, na lista e em Hoje", async ({ page }) => {
   await page.addInitScript(() => {
@@ -7,19 +73,40 @@ test("oculta a próxima ação de livros no formulário, na lista e em Hoje", as
       section: "reading",
       title: "Dom Casmurro",
       status: "active",
+      author: "Machado de Assis",
+      startedAt: "2026-06-01",
+      totalPages: 200,
+      currentPage: 40,
+      notes: "Notas sobre a narração",
       nextAction: "Reler o capítulo três",
       updatedAt: "2026-06-01T12:00:00.000Z",
     }]));
   });
   await page.goto("/leitura?item=leitura-legada");
   await expect(page.getByRole("heading", { name: "Dom Casmurro" })).toBeVisible();
-  const coverButton = page.getByRole("button", { name: "Editar Dom Casmurro" });
+  const shelf = page.getByRole("list", { name: "Estante de livros" });
+  await expect(shelf.getByText("Machado de Assis")).toHaveCount(0);
+  await expect(shelf.getByText("Página 40 de 200")).toHaveCount(0);
+  await expect(shelf.getByLabel("Atualizar página")).toHaveCount(0);
+  const coverButton = page.getByRole("button", { name: "Ver detalhes de Dom Casmurro" });
   const pencil = coverButton.locator("[data-slot='book-edit-icon']");
   await expect(pencil).toHaveCSS("opacity", "0");
   await coverButton.hover();
   await expect(pencil).toHaveCSS("opacity", "1");
   await coverButton.click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("Dom Casmurro");
+  await expect(dialog.getByText("Machado de Assis")).toBeVisible();
+  await expect(dialog.getByText("Página 40 de 200")).toBeVisible();
+  await expect(dialog.getByText("Notas sobre a narração")).toBeVisible();
+  await dialog.getByLabel("Atualizar página").fill("50");
+  const [progressResponse] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === "PATCH" && response.url().endsWith("/progress")),
+    dialog.getByRole("button", { name: "Salvar" }).click(),
+  ]);
+  expect(progressResponse.ok(), await progressResponse.text()).toBeTruthy();
+  await expect(dialog.getByText("Página 50 de 200")).toBeVisible();
+  await dialog.getByRole("button", { name: "Editar", exact: true }).click();
   await expect(dialog.getByLabel("Próxima ação")).toHaveCount(0);
   await expect(dialog.getByLabel("Página atual")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -50,9 +137,14 @@ test("exibe a estante por ano de conclusão e mantém a ordem de cadastro após 
   await page.getByRole("combobox", { name: "Ano de conclusão" }).click();
   await page.getByRole("option", { name: "2025" }).click();
   await expect(titles).toHaveText(["Dom Casmurro"]);
-  await page.getByRole("button", { name: "Editar Dom Casmurro" }).click();
+  await page.getByRole("button", { name: "Ver detalhes de Dom Casmurro" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Editar", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Título", { exact: true }).fill("Dom Casmurro revisado");
-  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  const [saveResponse] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === "PUT" && response.url().includes("/api/data/library/")),
+    page.getByRole("button", { name: "Salvar", exact: true }).click(),
+  ]);
+  expect(saveResponse.ok(), await saveResponse.text()).toBeTruthy();
   await expect(titles).toHaveText(["Dom Casmurro revisado"]);
 
   await page.getByRole("combobox", { name: "Ano de conclusão" }).click();
@@ -107,13 +199,15 @@ test("preenche os dados da edição pesquisada e salva a capa", async ({ page })
   await expect(dialog.getByLabel("Total de páginas")).toHaveValue("96");
   await dialog.getByRole("button", { name: "Salvar" }).click();
 
+  await expect(dialog).toBeHidden();
   await page.reload();
   await expect(page.getByRole("img", { name: "Capa de Fantastic Mr. Fox" })).toHaveAttribute(
     "src",
     "https://covers.openlibrary.org/b/id/15152634-M.jpg?default=false",
   );
 
-  await page.getByRole("button", { name: "Editar Fantastic Mr. Fox" }).click();
+  await page.getByRole("button", { name: "Ver detalhes de Fantastic Mr. Fox" }).click();
+  await dialog.getByRole("button", { name: "Editar", exact: true }).click();
   await dialog.getByLabel("Total de páginas").fill("120");
   await dialog.getByLabel("Buscar capa por ISBN ou título").fill("9780140328721");
   await dialog.getByRole("button", { name: "Buscar capa" }).click();

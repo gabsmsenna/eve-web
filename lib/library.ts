@@ -1,10 +1,21 @@
 import { z } from "zod";
+import { parseDate } from "./dates";
 
 export const statuses = {
   planned: "Na fila",
   active: "Em andamento",
   done: "Concluído",
 } as const;
+
+export const readingNoteMaxLength = 2000;
+
+export const readingNoteSchema = z.object({
+  id: z.uuid(),
+  date: z.string().refine(value => parseDate(value) !== null),
+  text: z.string().max(readingNoteMaxLength).refine(text => text.trim().length > 0),
+});
+
+export type ReadingNote = z.infer<typeof readingNoteSchema>;
 
 export const librarySchema = z.object({
   id: z.string(),
@@ -19,6 +30,7 @@ export const librarySchema = z.object({
   startedAt: z.string().nullable().default(null),
   completedAt: z.string().nullable().default(null),
   notes: z.string().trim().max(2000).default(""),
+  readingNotes: readingNoteSchema.array().default([]),
   coverUrl: z.string().url().nullable().default(null),
   coverId: z.string().nullable().default(null),
   updatedAt: z.string(),

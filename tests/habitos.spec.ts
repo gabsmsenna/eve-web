@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./fixtures/database";
 
 test("registra hábitos por dia, atualiza a meta semanal e recupera o histórico", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-05-30T02:30:00Z"));
@@ -52,6 +53,7 @@ test("o gráfico mensal sobe e desce conforme o total de hábitos concluídos a 
     await page.getByRole("button", { name: "Salvar hábito" }).click();
   }
   await page.getByRole("checkbox", { name: "Corrida" }).check();
+  await expect(page.getByText("1 de 2 realizados neste dia")).toBeVisible();
 
   await page.clock.setFixedTime(new Date("2026-05-03T15:00:00Z"));
   await page.reload();

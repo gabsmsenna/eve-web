@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React 19, Vite, TypeScript, Tailwind CSS e shadcn/ui na web. NestJS e Node.js na API. PostgreSQL está previsto para persistência no servidor.
+React 19, Vite, TypeScript, Tailwind CSS e shadcn/ui na web. NestJS e Node.js na API. PostgreSQL persiste Hábitos, Estudos e Leitura no servidor.
 
 ## Usuário e propósito
 

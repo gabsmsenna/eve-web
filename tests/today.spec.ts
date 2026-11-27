@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./fixtures/database";
 
 test("Hoje destaca o material em andamento depois de recarregar", async ({ page }) => {
   await page.goto("/estudos");

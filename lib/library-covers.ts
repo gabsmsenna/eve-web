@@ -92,21 +92,6 @@ function openCoverDatabase() {
   return databasePromise;
 }
 
-export async function saveLibraryCover(file: File) {
-  if (!file.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem.");
-  if (file.size > 8 * 1024 * 1024) throw new Error("A imagem deve ter até 8 MB.");
-  const id = crypto.randomUUID();
-  const database = await openCoverDatabase();
-  await new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(STORE, "readwrite");
-    transaction.objectStore(STORE).put(file, id);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-  return id;
-}
-
 export async function getLibraryCover(id: string) {
   const database = await openCoverDatabase();
   return new Promise<Blob | undefined>((resolve, reject) => {

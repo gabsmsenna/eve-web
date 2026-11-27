@@ -5,6 +5,7 @@ import { setHabitCompletion } from "@/lib/use-habits";
 
 export function HabitChecklist({ habits, day }: { habits: Habit[]; day: string }) {
   const [error, setError] = useState(false);
+  const [pending, setPending] = useState<Record<string, boolean>>({});
   const date = parseDate(day);
   const week = date ? weekOf(date) : [];
   const completed = habits.filter(habit => habit.completedDates.includes(day)).length;
@@ -22,14 +23,23 @@ export function HabitChecklist({ habits, day }: { habits: Habit[]; day: string }
                 <input
                   type="checkbox"
                   aria-label={habit.name}
-                  checked={habit.completedDates.includes(day)}
+                  checked={pending[habit.id] ?? habit.completedDates.includes(day)}
                   className="size-5 shrink-0 cursor-pointer accent-primary"
-                  onChange={event => {
+                  disabled={pending[habit.id] !== undefined}
+                  onChange={async event => {
+                    const checked = event.currentTarget.checked;
+                    setPending(changes => ({ ...changes, [habit.id]: checked }));
                     try {
-                      setHabitCompletion(habit.id, day, event.currentTarget.checked);
+                      await setHabitCompletion(habit.id, day, checked);
                       setError(false);
                     } catch {
                       setError(true);
+                    } finally {
+                      setPending(changes => {
+                        const remaining = { ...changes };
+                        delete remaining[habit.id];
+                        return remaining;
+                      });
                     }
                   }}
                 />

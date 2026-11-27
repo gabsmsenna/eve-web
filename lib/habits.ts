@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { dateKey, parseDate, shiftDay } from "@/lib/dates";
+import { dateKey, parseDate, shiftDay } from "./dates";
 
-const habitDate = z.string().refine(value => parseDate(value) !== null);
+export const habitDate = z.string().refine(value => parseDate(value) !== null);
 
 export const habitSchema = z.object({
   id: z.string(),

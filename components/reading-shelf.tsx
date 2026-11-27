@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Pencil } from "lucide-react";
 import { Cover, ItemEditor, ReadingProgress } from "@/components/library-view";
+import { ReadingNotes } from "@/components/reading-notes";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDate, parseDate } from "@/lib/dates";
-import { statuses, type LibraryItem } from "@/lib/library";
+import type { LibraryItem } from "@/lib/library";
 import { useLibrary } from "@/lib/use-library";
 
 const shelfFilters = [
@@ -23,11 +24,10 @@ function completionYear(book: LibraryItem) {
 
 export function ReadingShelf({ selectedId }: { selectedId?: string }) {
   const books = useLibrary().filter(item => item.section === "reading");
-  const [filter, setFilter] = useState<ShelfFilter>(() => {
-    const selectedBook = books.find(book => book.id === selectedId);
-    const firstOccupiedShelf = shelfFilters.find(({ id }) => books.some(book => book.status === id));
-    return selectedBook?.status ?? firstOccupiedShelf?.id ?? "done";
-  });
+  const [chosenFilter, setFilter] = useState<ShelfFilter>();
+  const selectedBook = books.find(book => book.id === selectedId);
+  const firstOccupiedShelf = shelfFilters.find(({ id }) => books.some(book => book.status === id));
+  const filter = chosenFilter ?? selectedBook?.status ?? firstOccupiedShelf?.id ?? "done";
   const [year, setYear] = useState("all");
   const [newestFirst, setNewestFirst] = useState(true);
   const finishedBooks = books.filter(book => book.status === "done");
@@ -98,44 +98,31 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
 
       {visible.length ? (
         <ul aria-label="Estante de livros" className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {visible.map(book => {
-            const completed = book.completedAt ? parseDate(book.completedAt) : null;
-            const started = book.startedAt ? parseDate(book.startedAt) : null;
-            return (
-              <li key={book.id} id={`item-${book.id}`} tabIndex={-1} data-selected={book.id === highlightedId} className="min-w-0 scroll-mt-5 rounded-t-lg data-[selected=true]:bg-accent">
-                <div className="border-b-4 border-border bg-card px-3 pt-4 sm:px-5">
-                  <ItemEditor
-                    section="reading"
-                    item={book}
-                    onSaved={showSavedBook}
-                    trigger={
-                      <button type="button" aria-label={`Editar ${book.title}`} className="group relative mx-auto block w-full max-w-32 cursor-pointer rounded-t-sm">
-                        <Cover item={book} className="aspect-[2/3] w-full rounded-t-sm shadow-md" />
-                        <span
-                          aria-hidden="true"
-                          data-slot="book-edit-icon"
-                          className="pointer-events-none absolute inset-0 m-auto grid size-8 place-items-center rounded-md bg-accent text-accent-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-                        >
-                          <Pencil className="size-4" />
-                        </span>
-                      </button>
-                    }
-                  />
-                </div>
-                <div className="space-y-1.5 px-3 pt-3 sm:px-4">
-                  <h2 className="break-words text-sm font-semibold leading-snug">{book.title}</h2>
-                  {book.author && <p className="break-words text-sm text-muted-foreground">{book.author}</p>}
-                  {book.status === "done" && (
-                    <p className="text-xs text-muted-foreground">{completed ? `Concluído em ${formatDate(completed, { dateStyle: "medium" })}` : "Sem data de conclusão"}</p>
-                  )}
-                  {book.status === "active" && started && <p className="text-xs text-muted-foreground">Iniciado em {formatDate(started, { dateStyle: "medium" })}</p>}
-                  {filter === "all" && book.status !== "done" && <p className="text-xs text-muted-foreground">{statuses[book.status]}</p>}
-                  {book.notes && <p className="line-clamp-2 whitespace-pre-wrap break-words text-xs text-muted-foreground">{book.notes}</p>}
-                  {book.status === "active" && <ReadingProgress item={book} />}
-                </div>
-              </li>
-            );
-          })}
+          {visible.map(book => (
+            <li key={book.id} id={`item-${book.id}`} tabIndex={-1} data-selected={book.id === highlightedId} className="min-w-0 scroll-mt-5 rounded-t-lg data-[selected=true]:bg-accent">
+              <div className="border-b-4 border-border bg-card px-3 pt-4 sm:px-5">
+                <ItemEditor
+                  section="reading"
+                  item={book}
+                  onSaved={showSavedBook}
+                  details={<BookDetails book={book} />}
+                  trigger={
+                    <button type="button" aria-label={`Ver detalhes de ${book.title}`} className="group relative mx-auto block w-full max-w-32 cursor-pointer rounded-t-sm">
+                      <Cover item={book} className="aspect-[2/3] w-full rounded-t-sm shadow-md" />
+                      <span
+                        aria-hidden="true"
+                        data-slot="book-edit-icon"
+                        className="pointer-events-none absolute inset-0 m-auto grid size-8 place-items-center rounded-md bg-accent text-accent-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                      >
+                        <Pencil className="size-4" />
+                      </span>
+                    </button>
+                  }
+                />
+              </div>
+              <h2 className="break-words px-3 pt-3 text-sm font-semibold leading-snug sm:px-4">{book.title}</h2>
+            </li>
+          ))}
         </ul>
       ) : (
         <Empty className="rounded-xl border bg-card">
@@ -148,6 +135,41 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
           </EmptyHeader>
         </Empty>
       )}
+    </div>
+  );
+}
+
+function BookDetails({ book }: { book: LibraryItem }) {
+  const started = book.startedAt ? parseDate(book.startedAt) : null;
+  const completed = book.completedAt ? parseDate(book.completedAt) : null;
+  const fields = ([
+    ["Autor", book.author],
+    ["ISBN", book.isbn],
+    ["Início", started && formatDate(started, { dateStyle: "medium" })],
+    ["Conclusão", book.status === "done" && (completed ? formatDate(completed, { dateStyle: "medium" }) : "Sem data")],
+    ["Total de páginas", book.status !== "active" && book.totalPages],
+  ] as const).filter(([, value]) => Boolean(value));
+
+  return (
+    <div className="min-w-0 space-y-4">
+      {fields.length > 0 && (
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3 text-sm">
+          {fields.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {book.status === "active" && <ReadingProgress item={book} />}
+      {book.notes && (
+        <div>
+          <h3 className="text-sm font-medium">Notas pessoais</h3>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{book.notes}</p>
+        </div>
+      )}
+      <ReadingNotes book={book} />
     </div>
   );
 }
