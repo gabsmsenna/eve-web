@@ -11,6 +11,9 @@
     "start": "vite preview",
     "start:api": "pnpm --filter @eve/api start",
     "typecheck": "tsc --noEmit && pnpm --filter @eve/api typecheck",
+    "check": "biome check .",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
     "test:e2e": "playwright test"
   },
   "engines": {
@@ -38,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.1",
