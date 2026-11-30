@@ -97,30 +97,28 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
       </div>
 
       {visible.length ? (
-        <ul aria-label="Estante de livros" className="grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <ul aria-label="Estante de livros" className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {visible.map(book => (
-            <li key={book.id} id={`item-${book.id}`} tabIndex={-1} data-selected={book.id === highlightedId} className="min-w-0 scroll-mt-5 rounded-t-lg data-[selected=true]:bg-accent">
-              <div className="border-b-4 border-border bg-card px-3 pt-4 sm:px-5">
-                <ItemEditor
-                  section="reading"
-                  item={book}
-                  onSaved={showSavedBook}
-                  details={<BookDetails book={book} />}
-                  trigger={
-                    <button type="button" aria-label={`Ver detalhes de ${book.title}`} className="group relative mx-auto block w-full max-w-32 cursor-pointer rounded-t-sm">
-                      <Cover item={book} className="aspect-[2/3] w-full rounded-t-sm shadow-md" />
-                      <span
-                        aria-hidden="true"
-                        data-slot="book-edit-icon"
-                        className="pointer-events-none absolute inset-0 m-auto grid size-8 place-items-center rounded-md bg-accent text-accent-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-                      >
-                        <Pencil className="size-4" />
-                      </span>
-                    </button>
-                  }
-                />
-              </div>
-              <h2 className="break-words px-3 pt-3 text-sm font-semibold leading-snug sm:px-4">{book.title}</h2>
+            <li key={book.id} id={`item-${book.id}`} tabIndex={-1} data-selected={book.id === highlightedId} className="group/reading-item mx-auto w-full min-w-0 max-w-32 scroll-mt-5 focus-visible:outline-none data-[selected=true]:text-accent-foreground">
+              <ItemEditor
+                section="reading"
+                item={book}
+                onSaved={showSavedBook}
+                details={<BookDetails book={book} />}
+                trigger={
+                  <button type="button" aria-label={`Ver detalhes de ${book.title}`} className="group relative block w-full cursor-pointer rounded-sm group-focus-visible/reading-item:outline-2 group-focus-visible/reading-item:outline-offset-3 group-focus-visible/reading-item:outline-ring">
+                    <Cover item={book} className="aspect-[2/3] w-full rounded-sm has-[img]:bg-transparent" />
+                    <span
+                      aria-hidden="true"
+                      data-slot="book-edit-icon"
+                      className="pointer-events-none absolute inset-0 m-auto grid size-8 place-items-center rounded-md bg-accent text-accent-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                    >
+                      <Pencil className="size-4" />
+                    </span>
+                  </button>
+                }
+              />
+              <h2 className="break-words pt-3 text-sm font-semibold leading-snug">{book.title}</h2>
             </li>
           ))}
         </ul>
