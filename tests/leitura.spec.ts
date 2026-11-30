@@ -2,6 +2,131 @@ import { expect } from "@playwright/test";
 import { todayInEve } from "../lib/dates";
 import { test } from "./fixtures/database";
 
+test("busca capas de 20th Century Boys e salva a edição brasileira com capa própria", async ({
+  page,
+}) => {
+  const cover = "https://example.com/panini/20th-century-boys-01.jpg";
+  await page.route("https://example.com/panini/**", (route) =>
+    route.fulfill({
+      contentType: "image/gif",
+      body: Buffer.from(
+        "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+        "base64",
+      ),
+    }),
+  );
+  await page.route("https://openlibrary.org/search.json?*", async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get("q") === "isbn:9786525933672") {
+      await route.fulfill({ json: { docs: [] } });
+      return;
+    }
+    expect(params.get("title")).toBe("20th Century Boys");
+    await route.fulfill({
+      json: {
+        docs: [
+          {
+            key: "/works/OL19763188W",
+            title: "20th Century Boys",
+            author_name: ["Naoki Urasawa"],
+            editions: {
+              docs: [
+                {
+                  key: "/books/OL26976190M",
+                  title: "20th Century Boys",
+                  cover_i: 10521307,
+                  publisher: ["VIZ Media"],
+                  language: ["eng"],
+                  isbn: ["9781421599618"],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  await page.goto("/leitura");
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Tipo de leitura" }).click();
+  await page.getByRole("option", { name: "Mangá" }).click();
+  const search = dialog.getByLabel("Buscar capa por ISBN ou título");
+  await search.fill("Twenty Century Boys");
+  await dialog.getByRole("button", { name: "Buscar capa" }).click();
+  await expect(
+    dialog.getByRole("button", { name: /VIZ Media.*inglês/i }),
+  ).toBeVisible();
+  await search.fill("9786525933672");
+  await search.press("Enter");
+  await expect(dialog.getByRole("status")).toContainText(
+    "Nenhuma capa encontrada",
+  );
+
+  await dialog.getByLabel("Título", { exact: true }).fill("20th Century Boys");
+  await dialog.getByLabel("Volume", { exact: true }).fill("1");
+  await dialog
+    .getByLabel("Edição", { exact: true })
+    .fill("Definitiva · Panini");
+  await dialog.getByLabel("ISBN", { exact: true }).fill("9786525933672");
+  await dialog.getByLabel("Total de páginas").fill("416");
+  await dialog.getByLabel("Página atual").fill("42");
+  await dialog.getByRole("combobox", { name: "Estado" }).click();
+  await page.getByRole("option", { name: "Em andamento" }).click();
+  await dialog.getByLabel("Link da imagem da capa").fill(cover);
+  await dialog.getByRole("button", { name: "Usar link" }).click();
+  await expect(
+    dialog.getByRole("img", { name: "Prévia da capa" }),
+  ).toHaveAttribute("src", cover);
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await expect(dialog).toBeHidden();
+
+  const volumeOne = page.getByRole("button", {
+    name: /Ver detalhes de 20th Century Boys.*Vol\. 1/,
+  });
+  await volumeOne.click();
+  await dialog.getByRole("button", { name: "Adicionar nota" }).click();
+  await dialog.getByLabel("Texto da nota").fill("**Pista do primeiro volume**");
+  await dialog.getByRole("button", { name: "Salvar nota" }).click();
+  await expect(dialog.getByText("Pista do primeiro volume")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
+  await dialog.getByRole("combobox", { name: "Tipo de leitura" }).click();
+  await page.getByRole("option", { name: "Mangá" }).click();
+  await dialog.getByLabel("Título", { exact: true }).fill("20th Century Boys");
+  await dialog.getByLabel("Volume", { exact: true }).fill("2");
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.reload();
+  await expect(
+    page.getByRole("img", { name: "Capa de 20th Century Boys" }),
+  ).toHaveAttribute("src", cover);
+  await volumeOne.click();
+  await expect(dialog.getByText("Página 42 de 416")).toBeVisible();
+  await expect(
+    dialog.locator("strong").getByText("Pista do primeiro volume"),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText("Definitiva · Panini", { exact: true }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Editar", exact: true }).click();
+  await expect(
+    dialog.getByRole("combobox", { name: "Tipo de leitura" }),
+  ).toHaveText("Mangá");
+  await expect(dialog.getByLabel("Volume", { exact: true })).toHaveValue("1");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Na fila" }).click();
+  await page
+    .getByRole("button", { name: /Ver detalhes de 20th Century Boys.*Vol\. 2/ })
+    .click();
+  await expect(
+    dialog.getByText("Nenhuma nota de leitura ainda."),
+  ).toBeVisible();
+});
+
 test("guarda notas datadas e mantém a formatação Markdown após reabrir a estante", async ({ page, browser, baseURL }) => {
   await page.addInitScript(() => {
     localStorage.setItem("eve:library:v1", JSON.stringify([
@@ -84,7 +209,7 @@ test("oculta a próxima ação de livros no formulário, na lista e em Hoje", as
   });
   await page.goto("/leitura?item=leitura-legada");
   await expect(page.getByRole("heading", { name: "Dom Casmurro" })).toBeVisible();
-  const shelf = page.getByRole("list", { name: "Estante de livros" });
+  const shelf = page.getByRole("list", { name: "Estante de leituras" });
   await expect(shelf.getByText("Machado de Assis")).toHaveCount(0);
   await expect(shelf.getByText("Página 40 de 200")).toHaveCount(0);
   await expect(shelf.getByLabel("Atualizar página")).toHaveCount(0);
@@ -128,7 +253,7 @@ test("exibe a estante por ano de conclusão e mantém a ordem de cadastro após 
   });
   await page.goto("/leitura");
 
-  const titles = page.getByRole("list", { name: "Estante de livros" }).getByRole("heading");
+  const titles = page.getByRole("list", { name: "Estante de leituras" }).getByRole("heading");
   await expect(titles).toHaveText(["Memórias Póstumas", "Quincas Borba", "Dom Casmurro"]);
   await page.getByRole("combobox", { name: "Ordem de cadastro" }).click();
   await page.getByRole("option", { name: "Mais antigos primeiro" }).click();
@@ -188,7 +313,7 @@ test("preenche os dados da edição pesquisada e salva a capa", async ({ page })
   }));
 
   await page.goto("/leitura");
-  await page.getByRole("button", { name: "Adicionar livro" }).click();
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Buscar capa por ISBN ou título").fill("978-0-14-032872-1");
   await dialog.getByRole("button", { name: "Buscar capa" }).click();
@@ -228,7 +353,7 @@ test("distingue limite de consultas de uma busca por título sem capas", async (
   });
 
   await page.goto("/leitura");
-  await page.getByRole("button", { name: "Adicionar livro" }).click();
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
   const dialog = page.getByRole("dialog");
   const search = dialog.getByLabel("Buscar capa por ISBN ou título");
   await search.fill("Dom Casmurro");

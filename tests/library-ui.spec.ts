@@ -3,9 +3,9 @@ import { test } from "./fixtures/database";
 
 test("salva o estado escolhido no cadastro e na edição de um livro", async ({ page }) => {
   await page.goto("/leitura");
-  await expect(page.getByRole("heading", { name: "Nenhum livro concluído" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nenhuma leitura concluída" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Adicionar livro" }).click();
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
   const editor = page.getByRole("dialog");
   const status = editor.getByRole("combobox", { name: "Estado" });
   await editor.getByLabel("Título", { exact: true }).fill("O tempo e o vento");
@@ -32,5 +32,5 @@ test("salva o estado escolhido no cadastro e na edição de um livro", async ({ 
   await expect(editor.getByText("Concluído", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("group", { name: "Filtrar por estado" }).getByRole("button", { name: "Na fila" }).click();
-  await expect(page.getByRole("heading", { name: "Nenhum livro nesta estante" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nenhuma leitura nesta estante" })).toBeVisible();
 });

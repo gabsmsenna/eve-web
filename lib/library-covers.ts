@@ -6,6 +6,8 @@ export type BookCoverResult = {
   authors: string[];
   isbn?: string;
   editionKey?: string;
+  publisher?: string;
+  language?: string;
   coverUrl: string;
 };
 
@@ -15,6 +17,8 @@ const editionSchema = z.object({
   title: z.string(),
   cover_i: coverIdSchema.optional(),
   isbn: z.array(z.string()).optional(),
+  publisher: z.array(z.string()).optional(),
+  language: z.array(z.string()).optional(),
 });
 const catalogSchema = z.object({
   docs: z.array(z.object({
@@ -28,14 +32,20 @@ const catalogSchema = z.object({
 
 export class CoverSearchRateLimitError extends Error {}
 
+const languageNames = new Intl.DisplayNames("pt-BR", { type: "language" });
+
 export async function searchBookCovers(query: string, signal?: AbortSignal): Promise<BookCoverResult[]> {
   const normalized = query.trim();
   if (!normalized) return [];
   const isbn = normalized.replace(/[\s-]/g, "").toUpperCase();
   const byIsbn = /^(?:\d{9}[\dX]|\d{13})$/.test(isbn);
+  const title = normalized.replace(
+    /\b(?:twenty|twentieth|20)\s+century\b/i,
+    "20th Century",
+  );
   const params = new URLSearchParams({
-    [byIsbn ? "q" : "title"]: byIsbn ? `isbn:${isbn}` : normalized,
-    fields: "key,title,author_name,cover_i,editions,editions.key,editions.title,editions.cover_i,editions.isbn",
+    [byIsbn ? "q" : "title"]: byIsbn ? `isbn:${isbn}` : title,
+    fields: "key,title,author_name,cover_i,editions,editions.key,editions.title,editions.cover_i,editions.isbn,editions.publisher,editions.language",
     lang: "pt",
     limit: "8",
   });
@@ -61,6 +71,13 @@ export async function searchBookCovers(query: string, signal?: AbortSignal): Pro
       authors: book.author_name,
       isbn: byIsbn ? isbn : edition?.isbn?.find(value => /^\d{13}$/.test(value)) ?? edition?.isbn?.[0],
       editionKey: edition?.key,
+      publisher: edition?.publisher?.[0],
+      language: edition?.language
+        ?.map((code) =>
+          /^[a-z]{2,3}$/i.test(code) ? languageNames.of(code) : code,
+        )
+        .filter(Boolean)
+        .join(", "),
       coverUrl: `https://covers.openlibrary.org/b/id/${coverId}-M.jpg?default=false`,
     }];
   });

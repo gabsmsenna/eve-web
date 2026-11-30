@@ -7,7 +7,7 @@ import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDate, parseDate } from "@/lib/dates";
-import type { LibraryItem } from "@/lib/library";
+import { mangaEditionLabel, type LibraryItem } from "@/lib/library";
 import { useLibrary } from "@/lib/use-library";
 
 const shelfFilters = [
@@ -56,7 +56,7 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[2rem] font-semibold tracking-tight">Leitura</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Explore os livros que você leu e retome os que estão em andamento.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Explore sua estante e retome as leituras em andamento.</p>
         </div>
         <ItemEditor section="reading" onSaved={showSavedBook} />
       </header>
@@ -97,7 +97,7 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
       </div>
 
       {visible.length ? (
-        <ul aria-label="Estante de livros" className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <ul aria-label="Estante de leituras" className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {visible.map(book => (
             <li key={book.id} id={`item-${book.id}`} tabIndex={-1} data-selected={book.id === highlightedId} className="group/reading-item mx-auto w-full min-w-0 max-w-32 scroll-mt-5 focus-visible:outline-none data-[selected=true]:text-accent-foreground">
               <ItemEditor
@@ -106,7 +106,7 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
                 onSaved={showSavedBook}
                 details={<BookDetails book={book} />}
                 trigger={
-                  <button type="button" aria-label={`Ver detalhes de ${book.title}`} className="group relative block w-full cursor-pointer rounded-sm group-focus-visible/reading-item:outline-2 group-focus-visible/reading-item:outline-offset-3 group-focus-visible/reading-item:outline-ring">
+                  <button type="button" aria-label={`Ver detalhes de ${[book.title, mangaEditionLabel(book)].filter(Boolean).join(" · ")}`} className="group relative block w-full cursor-pointer rounded-sm group-focus-visible/reading-item:outline-2 group-focus-visible/reading-item:outline-offset-3 group-focus-visible/reading-item:outline-ring">
                     <Cover item={book} className="aspect-[2/3] w-full rounded-sm has-[img]:bg-transparent" />
                     <span
                       aria-hidden="true"
@@ -119,6 +119,9 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
                 }
               />
               <h2 className="break-words pt-3 text-sm font-semibold leading-snug">{book.title}</h2>
+              {book.readingKind === "manga" && (
+                <p className="mt-1 break-words text-xs text-muted-foreground">{mangaEditionLabel(book)}</p>
+              )}
             </li>
           ))}
         </ul>
@@ -126,9 +129,9 @@ export function ReadingShelf({ selectedId }: { selectedId?: string }) {
         <Empty className="rounded-xl border bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon"><BookOpen aria-hidden="true" /></EmptyMedia>
-            <h2 className="font-semibold">{filter === "done" ? "Nenhum livro concluído" : "Nenhum livro nesta estante"}</h2>
+            <h2 className="font-semibold">{filter === "done" ? "Nenhuma leitura concluída" : "Nenhuma leitura nesta estante"}</h2>
             <p className="text-sm text-muted-foreground">
-              {filter === "done" ? "Marque uma leitura como concluída para vê-la aqui." : "Adicione um livro ou escolha outro estado."}
+              {filter === "done" ? "Marque uma leitura como concluída para vê-la aqui." : "Adicione uma leitura ou escolha outro estado."}
             </p>
           </EmptyHeader>
         </Empty>
@@ -142,6 +145,8 @@ function BookDetails({ book }: { book: LibraryItem }) {
   const completed = book.completedAt ? parseDate(book.completedAt) : null;
   const fields = ([
     ["Autor", book.author],
+    ["Volume", book.readingKind === "manga" && book.mangaVolume],
+    ["Edição", book.readingKind === "manga" && book.mangaEdition],
     ["ISBN", book.isbn],
     ["Início", started && formatDate(started, { dateStyle: "medium" })],
     ["Conclusão", book.status === "done" && (completed ? formatDate(completed, { dateStyle: "medium" }) : "Sem data")],

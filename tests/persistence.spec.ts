@@ -65,7 +65,7 @@ test("importa dados legados e abre a mesma biblioteca e os mesmos hábitos em ou
 
 test("persiste uma capa enviada, mantém a imagem após editar e exclui o arquivo com o livro", async ({ page, browser, baseURL }) => {
   await page.goto("/leitura");
-  await page.getByRole("button", { name: "Adicionar livro" }).click();
+  await page.getByRole("button", { name: "Adicionar leitura" }).click();
   const editor = page.getByRole("dialog");
   await editor.getByLabel("Título", { exact: true }).fill("Livro com capa");
   const image = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");

@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { todayInEve } from "@/lib/dates";
 import { CoverSearchRateLimitError, getBookPageCount, searchBookCovers, type BookCoverResult } from "@/lib/library-covers";
-import { sections, statuses, librarySchema, type LibraryItem, type LibrarySection } from "@/lib/library";
+import { sections, statuses, librarySchema, mangaEditionLabel, readingKinds, type LibraryItem, type LibrarySection } from "@/lib/library";
 import { libraryCoverPath } from "@/lib/persistence-contract";
 import { deleteLibraryItem, saveLibraryItem, setReadingProgress, useLibrary } from "@/lib/use-library";
 
@@ -36,6 +36,10 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
   const [coverId, setCoverId] = useState<string | null>(item?.coverId ?? null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [failedPreview, setFailedPreview] = useState<string | null>(null);
+  const [readingKind, setReadingKind] = useState(item?.readingKind ?? "book");
+  const [coverLink, setCoverLink] = useState("");
+  const [coverLinkError, setCoverLinkError] = useState("");
   const { singular } = sections[section];
 
   useEffect(() => {
@@ -65,8 +69,12 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
       setCoverUrl(item?.coverUrl ?? null);
       setCoverId(item?.coverId ?? null);
       setCoverFile(null);
+      setFailedPreview(null);
       setResults([]);
       setSearch("");
+      setReadingKind(item?.readingKind ?? "book");
+      setCoverLink("");
+      setCoverLinkError("");
     }
   }
 
@@ -87,7 +95,7 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
       if (request.signal.aborted) return;
       setResults(covers);
       if (!covers.length) {
-        setSearchMessage("Nenhuma capa encontrada. Você pode escolher uma imagem do dispositivo.");
+        setSearchMessage("Nenhuma capa encontrada. Você pode usar um link de imagem ou enviar um arquivo.");
       }
     } catch (error) {
       if (request.signal.aborted) return;
@@ -100,6 +108,26 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
         setSearching(false);
       }
     }
+  }
+
+  function selectCoverUrl(url: string) {
+    setCoverUrl(url);
+    setCoverId(null);
+    setCoverFile(null);
+    setCoverLink("");
+    setCoverLinkError("");
+    setFailedPreview(null);
+    setSearchMessage("");
+  }
+
+  function applyCoverLink() {
+    const url = URL.parse(coverLink.trim());
+    if (url?.protocol !== "https:" || url.username || url.password) {
+      setCoverLinkError("Informe o endereço HTTPS direto da imagem.");
+      return;
+    }
+    selectCoverUrl(url.href);
+    setResults([]);
   }
 
   async function chooseResult(result: BookCoverResult, form: HTMLFormElement) {
@@ -116,9 +144,7 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
     setField("title", result.title);
     setField("author", result.authors.join(", "));
     setField("isbn", result.isbn ?? "");
-    setCoverUrl(result.coverUrl);
-    setCoverId(null);
-    setCoverFile(null);
+    selectCoverUrl(result.coverUrl);
     setResults([]);
 
     const pages = form.elements.namedItem("totalPages");
@@ -145,6 +171,10 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (editionRequest.current || saving) return;
+    if (coverLink.trim()) {
+      setCoverLinkError("Selecione Usar link para aplicar esta capa.");
+      return;
+    }
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const totalPages = form.get("totalPages") ? Number(form.get("totalPages")) : null;
@@ -169,6 +199,11 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
         nextAction: section === "study" ? form.get("nextAction") ?? "" : item?.nextAction ?? "",
         author: section === "reading" ? form.get("author") ?? "" : "",
         isbn: section === "reading" ? form.get("isbn") ?? "" : "",
+        readingKind: section === "reading" ? readingKind : undefined,
+        mangaVolume:
+          readingKind === "manga" ? form.get("mangaVolume") : undefined,
+        mangaEdition:
+          readingKind === "manga" ? form.get("mangaEdition") : undefined,
         totalPages: section === "reading" ? totalPages : null,
         currentPage: section === "reading" ? (status === "done" && totalPages ? totalPages : currentPage) : null,
         startedAt: section === "reading"
@@ -223,7 +258,7 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{showingDetails ? item.title : removing ? `Excluir ${singular}?` : `${item ? "Editar" : "Adicionar"} ${singular}`}</DialogTitle>
+          <DialogTitle>{showingDetails ? [item.title, mangaEditionLabel(item)].filter(Boolean).join(" · ") : removing ? `Excluir ${singular}?` : `${item ? "Editar" : "Adicionar"} ${singular}`}</DialogTitle>
           <DialogDescription>{showingDetails ? statuses[item.status] : removing ? `“${item?.title}” será removido da sua lista.` : "Registre os detalhes e escolha uma capa, se quiser."}</DialogDescription>
         </DialogHeader>
         {showingDetails ? (
@@ -246,6 +281,47 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
             </div>
             {section === "reading" && <>
               <div className="grid gap-2">
+                <Label htmlFor="reading-kind">Tipo de leitura</Label>
+                <Select
+                  value={readingKind}
+                  onValueChange={(value) =>
+                    setReadingKind(value === "manga" ? "manga" : "book")
+                  }
+                >
+                  <SelectTrigger id="reading-kind" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    <SelectItem value="book">{readingKinds.book}</SelectItem>
+                    <SelectItem value="manga">
+                      {readingKinds.manga}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {readingKind === "manga" && (
+                <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+                  <div className="grid gap-2">
+                    <Label htmlFor="manga-volume">Volume</Label>
+                    <Input
+                      id="manga-volume"
+                      name="mangaVolume"
+                      maxLength={24}
+                      defaultValue={item?.mangaVolume}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="manga-edition">Edição</Label>
+                    <Input
+                      id="manga-edition"
+                      name="mangaEdition"
+                      maxLength={120}
+                      defaultValue={item?.mangaEdition}
+                    />
+                  </div>
+                </div>
+              )}
+              <div className="grid gap-2">
                 <Label htmlFor="book-author">Autor</Label>
                 <Input id="book-author" name="author" maxLength={160} defaultValue={item?.author} />
               </div>
@@ -262,37 +338,183 @@ export function ItemEditor({ section, item, onSaved, trigger, details }: {
                 <textarea id="book-notes" name="notes" maxLength={2000} defaultValue={item?.notes} rows={3} className="rounded-md border border-input bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
               </div>
               <fieldset className="grid gap-3 rounded-lg border p-4">
-                <legend className="px-1 text-sm font-medium">Capa do livro</legend>
+                <legend className="px-1 text-sm font-medium">Capa</legend>
                 <div className="flex gap-2">
                   <Input
                     aria-label="Buscar capa por ISBN ou título"
                     value={search}
                     readOnly={searching}
-                    onChange={event => { setSearch(event.target.value); setSearchMessage(""); setResults([]); }}
-                    onKeyDown={event => {
-                      if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setSearchMessage("");
+                      setResults([]);
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" &&
+                        !event.nativeEvent.isComposing
+                      ) {
                         event.preventDefault();
                         void searchCover();
                       }
                     }}
-                    placeholder="ISBN ou título do livro"
+                    placeholder="ISBN ou título"
                   />
-                  <Button type="button" variant="outline" disabled={searching} aria-label="Buscar capa" onClick={searchCover}>{searching ? "Buscando…" : <><Search aria-hidden="true" />Buscar</>}</Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={searching}
+                    aria-label="Buscar capa"
+                    onClick={searchCover}
+                  >
+                    {searching ? (
+                      "Buscando…"
+                    ) : (
+                      <>
+                        <Search aria-hidden="true" />
+                        Buscar
+                      </>
+                    )}
+                  </Button>
                 </div>
+                <p
+                  role="status"
+                  className="text-sm text-muted-foreground empty:hidden"
+                >
+                  {searchMessage}
+                </p>
                 <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-accent-foreground hover:underline">
-                  <Upload size={16} aria-hidden="true" />Escolher imagem do dispositivo
-                  <input className="sr-only" type="file" accept="image/*" aria-label="Escolher capa do dispositivo" onChange={event => {
-                    const file = event.target.files?.[0] ?? null;
-                    if (!file) return;
-                    setCoverFile(file);
-                    setCoverUrl(null);
-                    setCoverId(crypto.randomUUID());
-                    setError("");
-                  }} />
+                  <Upload size={16} aria-hidden="true" />
+                  Escolher imagem do dispositivo
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/*"
+                    aria-label="Escolher capa do dispositivo"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      if (!file) return;
+                      setCoverFile(file);
+                      setCoverUrl(null);
+                      setCoverId(crypto.randomUUID());
+                      setCoverLink("");
+                      setCoverLinkError("");
+                      setSearchMessage("");
+                      setError("");
+                    }}
+                  />
                 </label>
-                {preview && <div className="flex items-center gap-3"><img src={preview} alt="Prévia da capa" className="h-28 w-20 rounded border object-cover" /><Button type="button" variant="ghost" size="icon" aria-label="Remover capa" onClick={() => { setCoverUrl(null); setCoverId(null); setCoverFile(null); }}><X aria-hidden="true" /></Button></div>}
-                {results.length > 0 && <ul aria-label="Capas encontradas" className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4">{results.map(result => <li key={result.id}><button type="button" onClick={event => chooseResult(result, event.currentTarget.form!)} className="flex h-full w-full flex-col items-center gap-2 rounded-md border p-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><img src={result.coverUrl} alt={`Capa de ${result.title}`} className="h-28 w-20 rounded object-cover" /><span className="line-clamp-2 w-full text-xs">{result.title}{result.authors[0] ? ` · ${result.authors[0]}` : ""}</span></button></li>)}</ul>}
-                <p role="status" className="text-sm text-muted-foreground empty:hidden">{searchMessage}</p>
+                <div className="grid gap-2">
+                  <Label htmlFor="cover-link">Link da imagem da capa</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="cover-link"
+                      inputMode="url"
+                      placeholder="https://…"
+                      value={coverLink}
+                      onChange={(event) => {
+                        setCoverLink(event.target.value);
+                        setCoverLinkError("");
+                      }}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === "Enter" &&
+                          !event.nativeEvent.isComposing
+                        ) {
+                          event.preventDefault();
+                          applyCoverLink();
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!coverLink.trim()}
+                      onClick={applyCoverLink}
+                    >
+                      Usar link
+                    </Button>
+                  </div>
+                  {coverLinkError && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {coverLinkError}
+                    </p>
+                  )}
+                </div>
+                {preview && (
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={preview}
+                      alt="Prévia da capa"
+                      referrerPolicy="no-referrer"
+                      className="h-28 w-20 rounded border object-cover"
+                      onError={() => setFailedPreview(preview)}
+                    />
+                    {failedPreview === preview && (
+                      <p role="alert" className="text-sm text-destructive">
+                        Não foi possível carregar a capa. Tente outro link ou
+                        envie um arquivo.
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Remover capa"
+                      onClick={() => {
+                        setCoverUrl(null);
+                        setCoverId(null);
+                        setCoverFile(null);
+                      }}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
+                {results.length > 0 && (
+                  <ul
+                    aria-label="Capas encontradas"
+                    className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4"
+                  >
+                    {results.map((result) => (
+                      <li key={result.id}>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            const form = event.currentTarget.form;
+                            if (form) chooseResult(result, form);
+                          }}
+                          className="flex h-full w-full flex-col items-center gap-2 rounded-md border p-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <img
+                            src={result.coverUrl}
+                            alt={`Capa de ${result.title}`}
+                            className="h-28 w-20 rounded object-cover"
+                          />
+                          <span className="line-clamp-2 w-full text-xs">
+                            {result.title}
+                            {result.authors[0]
+                              ? ` · ${result.authors[0]}`
+                              : ""}
+                          </span>
+                          {(result.publisher ||
+                            result.language ||
+                            result.isbn) && (
+                            <span className="w-full break-words text-xs text-muted-foreground">
+                              {[
+                                result.publisher,
+                                result.language,
+                                result.isbn,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </fieldset>
             </>}
             {section === "study" && <>
@@ -317,7 +539,7 @@ export function Cover({ item, className = "size-[4.5rem]" }: { item: LibraryItem
   return (
     <span className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground ${className}`}>
       {src && src !== failedSrc ? (
-        <img src={src} alt={`Capa de ${item.title}`} loading="lazy" className="size-full object-cover" onError={() => setFailedSrc(src)} />
+        <img src={src} alt={`Capa de ${item.title}`} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" onError={() => setFailedSrc(src)} />
       ) : (
         <BookOpen className="size-7" aria-hidden="true" />
       )}

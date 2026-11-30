@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { ArrowUpRight, BookOpen, GraduationCap } from "lucide-react";
-import { sections } from "@/lib/library";
+import { mangaEditionLabel, sections } from "@/lib/library";
 import { useLibrary } from "@/lib/use-library";
 
 export function TodayLibrary() {
@@ -15,7 +15,7 @@ export function TodayLibrary() {
             .filter(value => value.section === section && value.status === "active")
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
           const Icon = section === "study" ? GraduationCap : BookOpen;
-          const detail = item ? (section === "study" && item.nextAction) || title : "Nenhum item em andamento";
+          const detail = item ? (section === "study" && item.nextAction) || mangaEditionLabel(item) || title : "Nenhum item em andamento";
           return (
             <li key={section}>
               <Link to={item ? `${href}?item=${encodeURIComponent(item.id)}` : href} className="flex items-start gap-3 rounded-md py-4 hover:text-accent-foreground">
