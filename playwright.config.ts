@@ -7,7 +7,6 @@ import { testDatabaseUrl } from "./tests/fixtures/database";
 const webPort = process.env.EVE_TEST_WEB_PORT ?? "3017";
 const apiPort = process.env.EVE_TEST_API_PORT ?? "3018";
 const baseURL = "http://127.0.0.1:" + webPort;
-
 if (process.env.TEST_WORKER_INDEX === undefined) {
   const vault = mkdtempSync(join(tmpdir(), "eve-study-vault-"));
   process.env.EVE_TEST_VAULT_PATH = vault;
@@ -25,7 +24,8 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "node --import ./tests/fixtures/mock-google.mjs api/dist/api/src/main.js",
+      command:
+        "node --import ./tests/fixtures/mock-google.mjs api/dist/api/src/main.js",
       url: `http://127.0.0.1:${apiPort}/api/data`,
       env: {
         EVE_API_PORT: apiPort,

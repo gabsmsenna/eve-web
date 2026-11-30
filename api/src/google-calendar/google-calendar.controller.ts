@@ -1,4 +1,13 @@
-import { BadRequestException, Controller, Get, Header, Post, Query, Req, Res } from "@nestjs/common";
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Header,
+  Post,
+  Query,
+  Req,
+  Res,
+} from "@nestjs/common";
 import type { Request, Response } from "express";
 import { parseDate } from "../../../lib/dates";
 import { getCalendarConnection, getCalendarDay } from "./google-calendar";
@@ -31,7 +40,10 @@ export class GoogleCalendarController {
   @Header("Cache-Control", "no-store")
   events(@Req() request: Request, @Query("date") date: unknown) {
     const day = typeof date === "string" ? parseDate(date) : null;
-    if (!day) throw new BadRequestException("Informe uma data válida no formato AAAA-MM-DD.");
+    if (!day)
+      throw new BadRequestException(
+        "Informe uma data válida no formato AAAA-MM-DD.",
+      );
     return getCalendarDay(request, day);
   }
 
@@ -54,21 +66,44 @@ export class GoogleCalendarController {
     }
 
     const params = new URL(request.originalUrl, config.origin).searchParams;
-    const flow = readCalendarCookie(config, flowCookie, cookieValue(request, flowCookie), flowSchema);
-    if (!flow || flow.expires <= Date.now() || flow.state !== params.get("state")) {
+    const flow = readCalendarCookie(
+      config,
+      flowCookie,
+      cookieValue(request, flowCookie),
+      flowSchema,
+    );
+    if (
+      !flow ||
+      flow.expires <= Date.now() ||
+      flow.state !== params.get("state")
+    ) {
       calendarSettingsRedirect(response, config, "falha");
       return;
     }
 
     const code = params.get("code");
     const error = params.get("error");
-    const refreshToken = code && !error
-      ? await exchangeCalendarCode(config, code, flow.verifier).catch(() => null)
-      : null;
+    const refreshToken =
+      code && !error
+        ? await exchangeCalendarCode(config, code, flow.verifier).catch(
+            () => null,
+          )
+        : null;
 
     clearCalendarCookie(response, flowCookie);
-    if (refreshToken) setCalendarCookie(response, config, connectionCookie, { refreshToken }, 365 * 24 * 60 * 60);
-    const status = refreshToken ? undefined : error === "access_denied" ? "cancelado" : "falha";
+    if (refreshToken)
+      setCalendarCookie(
+        response,
+        config,
+        connectionCookie,
+        { refreshToken },
+        365 * 24 * 60 * 60,
+      );
+    const status = refreshToken
+      ? undefined
+      : error === "access_denied"
+        ? "cancelado"
+        : "falha";
     calendarSettingsRedirect(response, config, status);
   }
 
@@ -80,11 +115,22 @@ export class GoogleCalendarController {
       return;
     }
 
-    const connection = readCalendarCookie(config, connectionCookie, cookieValue(request, connectionCookie), connectionSchema);
-    const revoked = !connection || await revokeCalendarAccess(connection.refreshToken).catch(() => false);
+    const connection = readCalendarCookie(
+      config,
+      connectionCookie,
+      cookieValue(request, connectionCookie),
+      connectionSchema,
+    );
+    const revoked =
+      !connection ||
+      (await revokeCalendarAccess(connection.refreshToken).catch(() => false));
 
     clearCalendarCookie(response, connectionCookie);
     clearCalendarCookie(response, flowCookie);
-    calendarSettingsRedirect(response, config, revoked ? "desconectado" : "falha-revogacao");
+    calendarSettingsRedirect(
+      response,
+      config,
+      revoked ? "desconectado" : "falha-revogacao",
+    );
   }
 }

@@ -1,7 +1,16 @@
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  hkdfSync,
+  randomBytes,
+} from "node:crypto";
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { eveSettingsPath, type EveAuthConnection } from "../../../lib/eve-agent-contract";
+import {
+  type EveAuthConnection,
+  eveSettingsPath,
+} from "../../../lib/eve-agent-contract";
 
 const callbackPath = "/api/eve/auth/callback";
 const issuer = "https://auth.openai.com";
@@ -9,7 +18,8 @@ const authorizeUrl = `${issuer}/api/accounts/authorize`;
 const tokenUrl = `${issuer}/api/accounts/oauth/token`;
 const jwksUrl = new URL(`${issuer}/.well-known/jwks.json`);
 const resourceUrl = "https://api.openai.com/v1";
-const scopes = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct";
+const scopes =
+  "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct";
 
 export const eveFlowCookie = "__Host-eve-chatgpt-flow";
 export const eveConnectionCookie = "__Host-eve-chatgpt-connection";
@@ -46,7 +56,9 @@ const errorResponseSchema = z.object({
   error: z.string(),
 });
 
-type JoseModule = typeof import("jose", { with: { "resolution-mode": "import" } });
+type JoseModule = typeof import("jose", { with: {
+  "resolution-mode": "import",
+}});
 let cachedJwks: ReturnType<JoseModule["createRemoteJWKSet"]> | undefined;
 
 async function getJwks() {
@@ -64,18 +76,25 @@ function stableHostUrn(seed: string) {
 }
 
 export function chatGptConfig() {
-  const origin = process.env.EVE_CHATGPT_ORIGIN ?? process.env.EVE_GOOGLE_CALENDAR_ORIGIN;
+  const origin =
+    process.env.EVE_CHATGPT_ORIGIN ?? process.env.EVE_GOOGLE_CALENDAR_ORIGIN;
   const cookieSecret = process.env.EVE_CHATGPT_COOKIE_SECRET;
   const clientId = process.env.EVE_CHATGPT_CLIENT_ID || "dynamic_agent_client";
   if (!origin || !cookieSecret) return null;
 
   const url = URL.parse(origin);
-  if (!url || !["127.0.0.1", "localhost"].includes(url.hostname) || url.origin !== origin) {
+  if (
+    !url ||
+    !["127.0.0.1", "localhost"].includes(url.hostname) ||
+    url.origin !== origin
+  ) {
     return null;
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
 
-  const hostId = process.env.EVE_CHATGPT_HOST_ID || stableHostUrn(`eve-host:${cookieSecret}:${origin}`);
+  const hostId =
+    process.env.EVE_CHATGPT_HOST_ID ||
+    stableHostUrn(`eve-host:${cookieSecret}:${origin}`);
 
   return {
     origin,
@@ -90,14 +109,33 @@ export function chatGptConfig() {
 type Config = NonNullable<ReturnType<typeof chatGptConfig>>;
 
 function cookieKey(config: Config, name: string) {
-  return Buffer.from(hkdfSync("sha256", config.cookieSecret, config.clientId, `${name} ${config.origin}`, 32));
+  return Buffer.from(
+    hkdfSync(
+      "sha256",
+      config.cookieSecret,
+      config.clientId,
+      `${name} ${config.origin}`,
+      32,
+    ),
+  );
 }
 
-export function setEveCookie(response: Response, config: Config, name: string, value: object, maxAgeSeconds: number) {
+export function setEveCookie(
+  response: Response,
+  config: Config,
+  name: string,
+  value: object,
+  maxAgeSeconds: number,
+) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", cookieKey(config, name), iv);
-  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
-  const sealed = Buffer.concat([iv, cipher.getAuthTag(), ciphertext]).toString("base64url");
+  const ciphertext = Buffer.concat([
+    cipher.update(JSON.stringify(value), "utf8"),
+    cipher.final(),
+  ]);
+  const sealed = Buffer.concat([iv, cipher.getAuthTag(), ciphertext]).toString(
+    "base64url",
+  );
   response.cookie(name, sealed, {
     path: "/",
     httpOnly: true,
@@ -108,17 +146,35 @@ export function setEveCookie(response: Response, config: Config, name: string, v
 }
 
 export function clearEveCookie(response: Response, name: string) {
-  response.cookie(name, "", { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 0 });
+  response.cookie(name, "", {
+    path: "/",
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    maxAge: 0,
+  });
 }
 
-export function readEveCookie<T>(config: Config, name: string, value: string | undefined, schema: z.ZodType<T>) {
+export function readEveCookie<T>(
+  config: Config,
+  name: string,
+  value: string | undefined,
+  schema: z.ZodType<T>,
+) {
   if (!value) return null;
 
   try {
     const sealed = Buffer.from(value, "base64url");
-    const decipher = createDecipheriv("aes-256-gcm", cookieKey(config, name), sealed.subarray(0, 12));
+    const decipher = createDecipheriv(
+      "aes-256-gcm",
+      cookieKey(config, name),
+      sealed.subarray(0, 12),
+    );
     decipher.setAuthTag(sealed.subarray(12, 28));
-    const plaintext = Buffer.concat([decipher.update(sealed.subarray(28)), decipher.final()]);
+    const plaintext = Buffer.concat([
+      decipher.update(sealed.subarray(28)),
+      decipher.final(),
+    ]);
     return schema.parse(JSON.parse(plaintext.toString("utf8")));
   } catch {
     return null;
@@ -129,18 +185,25 @@ export function readCookieValue(request: Request, name: string) {
   const prefix = `${name}=`;
   return request.headers.cookie
     ?.split(";")
-    .map(cookie => cookie.trim())
-    .find(cookie => cookie.startsWith(prefix))
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(prefix))
     ?.slice(prefix.length);
 }
 
 export function sameOriginChatGptConfig(request: Request) {
   const config = chatGptConfig();
-  return config && request.headers.host === config.host && request.headers.origin === config.origin ? config : null;
+  return config &&
+    request.headers.host === config.host &&
+    request.headers.origin === config.origin
+    ? config
+    : null;
 }
 
 function redirectNoStore(response: Response, target: URL) {
-  response.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+  response.set({
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+  });
   response.redirect(303, target.href);
 }
 
@@ -182,7 +245,12 @@ export function startChatGptAuthorization(response: Response, config: Config) {
     response,
     config,
     eveFlowCookie,
-    { state, verifier, nonce, expires: Date.now() + flowDurationSeconds * 1000 },
+    {
+      state,
+      verifier,
+      nonce,
+      expires: Date.now() + flowDurationSeconds * 1000,
+    },
     flowDurationSeconds,
   );
   redirectNoStore(response, url);
@@ -203,17 +271,27 @@ async function requestToken(clientId: string, params: Record<string, string>) {
   const data: unknown = await response.json();
   if (!response.ok) {
     return {
-      status: errorResponseSchema.safeParse(data).data?.error === "invalid_grant" ? "expired" : "unavailable",
+      status:
+        errorResponseSchema.safeParse(data).data?.error === "invalid_grant"
+          ? "expired"
+          : "unavailable",
     } as const;
   }
   return { status: "ok", token: tokenResponseSchema.parse(data) } as const;
 }
 
-async function verifyIdToken(idToken: string | undefined, expectedNonce: string | undefined) {
+async function verifyIdToken(
+  idToken: string | undefined,
+  expectedNonce: string | undefined,
+) {
   if (!idToken) return {};
   const { jose, jwks } = await getJwks();
   const { payload } = await jose.jwtVerify(idToken, jwks, { issuer });
-  if (expectedNonce && typeof payload.nonce === "string" && payload.nonce !== expectedNonce) {
+  if (
+    expectedNonce &&
+    typeof payload.nonce === "string" &&
+    payload.nonce !== expectedNonce
+  ) {
     throw new Error("Nonce inválido no id_token.");
   }
   return {
@@ -251,8 +329,18 @@ export async function exchangeChatGptCode(
   };
 }
 
-export function persistChatGptConnection(response: Response, config: Config, connection: EveConnectionData) {
-  setEveCookie(response, config, eveConnectionCookie, connection, connectionDurationSeconds);
+export function persistChatGptConnection(
+  response: Response,
+  config: Config,
+  connection: EveConnectionData,
+) {
+  setEveCookie(
+    response,
+    config,
+    eveConnectionCookie,
+    connection,
+    connectionDurationSeconds,
+  );
 }
 
 export async function getChatGptAccess(
@@ -260,7 +348,11 @@ export async function getChatGptAccess(
   response?: Response,
 ): Promise<
   | Exclude<EveAuthConnection, { status: "connected" }>
-  | { status: "connected"; accessToken: string; account?: { email?: string; name?: string } }
+  | {
+      status: "connected";
+      accessToken: string;
+      account?: { email?: string; name?: string };
+    }
 > {
   const config = chatGptConfig();
   if (!config) {
@@ -274,14 +366,26 @@ export async function getChatGptAccess(
   }
 
   const raw = readCookieValue(request, eveConnectionCookie);
-  const connection = readEveCookie(config, eveConnectionCookie, raw, eveConnectionCookieSchema);
+  const connection = readEveCookie(
+    config,
+    eveConnectionCookie,
+    raw,
+    eveConnectionCookieSchema,
+  );
   if (!connection) return { status: "disconnected" };
 
-  if (connection.accessToken && connection.accessTokenExpiresAt && connection.accessTokenExpiresAt > Date.now()) {
+  if (
+    connection.accessToken &&
+    connection.accessTokenExpiresAt &&
+    connection.accessTokenExpiresAt > Date.now()
+  ) {
     return {
       status: "connected",
       accessToken: connection.accessToken,
-      account: connection.email || connection.name ? { email: connection.email, name: connection.name } : undefined,
+      account:
+        connection.email || connection.name
+          ? { email: connection.email, name: connection.name }
+          : undefined,
     };
   }
 
@@ -306,15 +410,21 @@ export async function getChatGptAccess(
     if (response) persistChatGptConnection(response, config, updated);
     return {
       status: "connected",
-      accessToken: updated.accessToken!,
-      account: updated.email || updated.name ? { email: updated.email, name: updated.name } : undefined,
+      accessToken: refreshed.token.access_token,
+      account:
+        updated.email || updated.name
+          ? { email: updated.email, name: updated.name }
+          : undefined,
     };
   } catch {
     return { status: "unavailable" };
   }
 }
 
-export async function getChatGptConnection(request: Request, response?: Response): Promise<EveAuthConnection> {
+export async function getChatGptConnection(
+  request: Request,
+  response?: Response,
+): Promise<EveAuthConnection> {
   const access = await getChatGptAccess(request, response);
   return access.status === "connected"
     ? { status: "connected", account: access.account }

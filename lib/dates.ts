@@ -7,18 +7,24 @@ export function todayInEve(date = new Date()) {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(date);
-  const value = (type: string) => parts.find(part => part.type === type)?.value;
+  const value = (type: string) =>
+    parts.find((part) => part.type === type)?.value;
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
 export function parseDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + "T12:00:00Z");
-  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value) ? date : null;
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)
+    ? date
+    : null;
 }
 
 export function formatDate(date: Date, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat("pt-BR", {
+    ...options,
+    timeZone: "UTC",
+  }).format(date);
 }
 
 export function shiftDay(date: Date, days: number) {

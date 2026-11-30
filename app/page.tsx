@@ -1,8 +1,8 @@
-import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router";
 import { CalendarEvents } from "@/components/calendar-events";
-import { EveNote, TodayLibrary } from "@/components/today-library";
 import { TodayHabits } from "@/components/today-habits";
+import { EveNote, TodayLibrary } from "@/components/today-library";
 import { WeekStrip } from "@/components/week-strip";
 import { formatDate, todayInEve } from "@/lib/dates";
 import { useCalendarDay } from "@/lib/google-calendar";
@@ -22,22 +22,41 @@ export default function TodayPage() {
         <div>
           <h1 className="text-5xl font-semibold tracking-tight">Hoje</h1>
           <p className="mt-3 text-sm font-medium text-[#d1e3f2] first-letter:uppercase sm:text-base">
-            {formatDate(date, { weekday: "long", day: "numeric", month: "long" })}
+            {formatDate(date, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}
           </p>
         </div>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <section aria-labelledby="agenda-heading" className="min-w-0 rounded-xl border bg-card p-5 sm:p-6">
+        <section
+          aria-labelledby="agenda-heading"
+          className="min-w-0 rounded-xl border bg-card p-5 sm:p-6"
+        >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="agenda-heading" className="text-lg font-semibold tracking-tight">Minha agenda</h2>
-            <Link to="/agenda" className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-accent-foreground hover:underline">
+            <h2
+              id="agenda-heading"
+              className="text-lg font-semibold tracking-tight"
+            >
+              Minha agenda
+            </h2>
+            <Link
+              to="/agenda"
+              className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-accent-foreground hover:underline"
+            >
               Ver agenda <ArrowUpRight className="size-4" aria-hidden />
             </Link>
           </div>
           <WeekStrip selected={date} today={today} />
           <div className="mt-4 border-t pt-1">
-            <CalendarEvents calendar={calendar} day={today} upcomingFrom={now} />
+            <CalendarEvents
+              calendar={calendar}
+              day={today}
+              upcomingFrom={now}
+            />
           </div>
         </section>
         <TodayLibrary notebook={notebook} />

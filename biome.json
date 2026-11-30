@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**/*.{js,jsx,ts,tsx,json,jsonc}", "!!**/dist", "!!assets/**"]
+    "includes": ["**/*.{js,jsx,ts,tsx,json,jsonc}", "!!**/dist", "!!assets"]
   },
   "formatter": {
     "enabled": true,

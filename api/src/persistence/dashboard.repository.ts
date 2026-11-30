@@ -1,11 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { Pool } from "pg";
 import { todayInEve } from "../../../lib/dates";
 import type { Habit } from "../../../lib/habits";
 import type { LibraryItem, ReadingNote } from "../../../lib/library";
-import { maxCoverBytes, type Dashboard, type LibraryWrite } from "../../../lib/persistence-contract";
-
+import {
+  type Dashboard,
+  type LibraryWrite,
+  maxCoverBytes,
+} from "../../../lib/persistence-contract";
 import type { Notebook, NotebookWrite } from "../../../lib/studies-contract";
 
 const notebookColumns =
@@ -15,12 +26,14 @@ const notebookColumns =
 export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DashboardRepository.name);
   private readonly pool = new Pool({
-    connectionString: process.env.EVE_DATABASE_URL ?? "postgresql://eve:eve-local@127.0.0.1:5434/eve",
+    connectionString:
+      process.env.EVE_DATABASE_URL ??
+      "postgresql://eve:eve-local@127.0.0.1:5434/eve",
     connectionTimeoutMillis: 5_000,
   });
 
   async onModuleInit() {
-    this.pool.on("error", error => this.logger.error(error.message));
+    this.pool.on("error", (error) => this.logger.error(error.message));
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS eve_habits (
         position bigint GENERATED ALWAYS AS IDENTITY,
@@ -57,11 +70,14 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
   }
 
   async addHabit(habit: Habit) {
-    const { rows } = await this.pool.query<{ data: Habit }>(`
+    const { rows } = await this.pool.query<{ data: Habit }>(
+      `
       INSERT INTO eve_habits (id, data) VALUES ($1, $2)
       ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id
       RETURNING data
-    `, [habit.id, habit]);
+    `,
+      [habit.id, habit],
+    );
     return rows[0].data;
   }
 
@@ -104,26 +120,36 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
 
   async completeHabit(id: string, day: string, completed: boolean) {
     if (day > todayInEve()) throw new BadRequestException();
-    const { rows } = await this.pool.query<{ data: Habit }>(`
+    const { rows } = await this.pool.query<{ data: Habit }>(
+      `
       UPDATE eve_habits
       SET data = jsonb_set(data, '{completedDates}',
         ((data->'completedDates') - $2::text) ||
         CASE WHEN $3::boolean THEN jsonb_build_array($2::text) ELSE '[]'::jsonb END)
       WHERE id = $1 AND data->>'startDate' <= $2
       RETURNING data
-    `, [id, day, completed]);
+    `,
+      [id, day, completed],
+    );
     if (!rows[0]) throw new NotFoundException();
     return rows[0].data;
   }
 
-  async writeLibrary({ item, cover }: LibraryWrite, mode: "create" | "edit" | "import") {
+  async writeLibrary(
+    { item, cover }: LibraryWrite,
+    mode: "create" | "edit" | "import",
+  ) {
     const bytes = cover ? Buffer.from(cover.base64, "base64") : null;
-    if (bytes && (!item.coverId || bytes.length === 0 || bytes.length > maxCoverBytes)) {
+    if (
+      bytes &&
+      (!item.coverId || bytes.length === 0 || bytes.length > maxCoverBytes)
+    ) {
       throw new BadRequestException();
     }
 
     if (mode === "edit") {
-      const { rows } = await this.pool.query<{ data: LibraryItem }>(`
+      const { rows } = await this.pool.query<{ data: LibraryItem }>(
+        `
         UPDATE eve_library
         SET data = $2::jsonb || jsonb_build_object('readingNotes', COALESCE(data->'readingNotes', '[]'::jsonb)),
             cover = CASE
@@ -137,23 +163,29 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
         WHERE id = $1 AND data IS NOT NULL
           AND ($2::jsonb->>'coverId' IS NULL OR $3::bytea IS NOT NULL OR data->>'coverId' = $2::jsonb->>'coverId')
         RETURNING data
-      `, [item.id, item, bytes, cover?.type]);
+      `,
+        [item.id, item, bytes, cover?.type],
+      );
       if (!rows[0]) throw new ConflictException();
       return rows[0].data;
     }
 
     if (item.coverId && !bytes) throw new BadRequestException();
-    const { rows } = await this.pool.query<{ data: LibraryItem | null }>(`
+    const { rows } = await this.pool.query<{ data: LibraryItem | null }>(
+      `
       INSERT INTO eve_library (id, data, cover, cover_type) VALUES ($1, $2, $3, $4)
       ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id
       RETURNING data
-    `, [item.id, item, bytes, cover?.type]);
+    `,
+      [item.id, item, bytes, cover?.type],
+    );
     if (mode === "create" && !rows[0].data) throw new ConflictException();
     return rows[0].data;
   }
 
   async updateProgress(id: string, currentPage: number) {
-    const { rows } = await this.pool.query<{ data: LibraryItem }>(`
+    const { rows } = await this.pool.query<{ data: LibraryItem }>(
+      `
       UPDATE eve_library
       SET data = data || jsonb_build_object(
         'currentPage', LEAST($2::numeric, (data->>'totalPages')::numeric),
@@ -162,13 +194,16 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
       WHERE id = $1 AND data->>'section' = 'reading' AND data->>'status' = 'active'
         AND data->>'totalPages' IS NOT NULL
       RETURNING data
-    `, [id, currentPage, new Date().toISOString()]);
+    `,
+      [id, currentPage, new Date().toISOString()],
+    );
     if (!rows[0]) throw new ConflictException();
     return rows[0].data;
   }
 
   async addReadingNote(id: string, note: ReadingNote) {
-    const { rows } = await this.pool.query<{ data: LibraryItem }>(`
+    const { rows } = await this.pool.query<{ data: LibraryItem }>(
+      `
       UPDATE eve_library
       SET data = CASE
         WHEN data->'readingNotes' @> jsonb_build_array(jsonb_build_object('id', $3::text)) THEN data
@@ -177,7 +212,9 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
       END
       WHERE id = $1 AND data->>'section' = 'reading'
       RETURNING data
-    `, [id, note, note.id]);
+    `,
+      [id, note, note.id],
+    );
     if (!rows[0]) throw new NotFoundException();
     return rows[0].data;
   }
@@ -191,7 +228,10 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
   }
 
   async readCover(id: string, coverId: string) {
-    const { rows } = await this.pool.query<{ cover: Buffer; cover_type: string }>(
+    const { rows } = await this.pool.query<{
+      cover: Buffer;
+      cover_type: string;
+    }>(
       "SELECT cover, cover_type FROM eve_library WHERE id = $1 AND data->>'coverId' = $2 AND cover IS NOT NULL",
       [id, coverId],
     );

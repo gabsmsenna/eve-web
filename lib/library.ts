@@ -13,8 +13,11 @@ export const readingNoteMaxLength = 2000;
 
 export const readingNoteSchema = z.object({
   id: z.uuid(),
-  date: z.string().refine(value => parseDate(value) !== null),
-  text: z.string().max(readingNoteMaxLength).refine(text => text.trim().length > 0),
+  date: z.string().refine((value) => parseDate(value) !== null),
+  text: z
+    .string()
+    .max(readingNoteMaxLength)
+    .refine((text) => text.trim().length > 0),
 });
 
 export type ReadingNote = z.infer<typeof readingNoteSchema>;
@@ -54,6 +57,17 @@ export function mangaEditionLabel(item: LibraryItem) {
 }
 
 export const sections = {
-  study: { title: "Estudos", singular: "material", href: "/estudos", subtitle: "Organize os materiais que quer estudar e acompanhe seu progresso." },
-  reading: { title: "Leitura", singular: "leitura", href: "/leitura", subtitle: "Cuide da sua fila de leitura e retome de onde parou." },
+  study: {
+    title: "Estudos",
+    singular: "material",
+    href: "/estudos",
+    subtitle:
+      "Organize os materiais que quer estudar e acompanhe seu progresso.",
+  },
+  reading: {
+    title: "Leitura",
+    singular: "leitura",
+    href: "/leitura",
+    subtitle: "Cuide da sua fila de leitura e retome de onde parou.",
+  },
 } as const;

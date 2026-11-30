@@ -1,13 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { Pool } from "pg";
 import {
-  eveChatRetentionDays,
   type EveConversation,
   type EvePendingAction,
   type EvePendingActionStatus,
   type EveStoredMessage,
   type EveWriteToolName,
+  eveChatRetentionDays,
 } from "../../../lib/eve-agent-contract";
 
 type ConversationRow = {
@@ -38,12 +44,14 @@ type PendingActionRow = {
 export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(EveChatRepository.name);
   private readonly pool = new Pool({
-    connectionString: process.env.EVE_DATABASE_URL ?? "postgresql://eve:eve-local@127.0.0.1:5434/eve",
+    connectionString:
+      process.env.EVE_DATABASE_URL ??
+      "postgresql://eve:eve-local@127.0.0.1:5434/eve",
     connectionTimeoutMillis: 5_000,
   });
 
   async onModuleInit() {
-    this.pool.on("error", error => this.logger.error(error.message));
+    this.pool.on("error", (error) => this.logger.error(error.message));
     await this.pool.query(`
       CREATE TABLE IF NOT EXISTS eve_chat_conversations (
         id text PRIMARY KEY,
@@ -81,7 +89,9 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
   }
 
   async purgeExpired() {
-    await this.pool.query("DELETE FROM eve_chat_conversations WHERE expires_at <= now()");
+    await this.pool.query(
+      "DELETE FROM eve_chat_conversations WHERE expires_at <= now()",
+    );
   }
 
   private mapPendingAction(row: PendingActionRow): EvePendingAction {
@@ -97,7 +107,9 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  private async loadConversationDetails(row: ConversationRow): Promise<EveConversation> {
+  private async loadConversationDetails(
+    row: ConversationRow,
+  ): Promise<EveConversation> {
     const [{ rows: messageRows }, { rows: actionRows }] = await Promise.all([
       this.pool.query<MessageRow>(
         "SELECT id, role, parts FROM eve_chat_messages WHERE conversation_id = $1 ORDER BY position ASC",
@@ -114,12 +126,12 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
       title: row.title,
       updatedAt: row.updated_at.toISOString(),
       expiresAt: row.expires_at.toISOString(),
-      messages: messageRows.map(message => ({
+      messages: messageRows.map((message) => ({
         id: message.id,
         role: message.role,
         parts: Array.isArray(message.parts) ? message.parts : [],
       })),
-      pendingActions: actionRows.map(action => this.mapPendingAction(action)),
+      pendingActions: actionRows.map((action) => this.mapPendingAction(action)),
     };
   }
 
@@ -132,7 +144,9 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
     return this.createConversation();
   }
 
-  async createConversation(id: string = randomUUID()): Promise<EveConversation> {
+  async createConversation(
+    id: string = randomUUID(),
+  ): Promise<EveConversation> {
     await this.purgeExpired();
     const { rows } = await this.pool.query<ConversationRow>(
       `INSERT INTO eve_chat_conversations (id, updated_at, expires_at)
@@ -160,11 +174,19 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query("DELETE FROM eve_chat_messages WHERE conversation_id = $1", [conversationId]);
+      await client.query(
+        "DELETE FROM eve_chat_messages WHERE conversation_id = $1",
+        [conversationId],
+      );
       for (const message of messages) {
         await client.query(
           "INSERT INTO eve_chat_messages (id, conversation_id, role, parts) VALUES ($1, $2, $3, $4::jsonb)",
-          [message.id, conversationId, message.role, JSON.stringify(message.parts)],
+          [
+            message.id,
+            conversationId,
+            message.role,
+            JSON.stringify(message.parts),
+          ],
         );
       }
       await client.query("COMMIT");
@@ -177,7 +199,9 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
   }
 
   async deleteConversation(id: string) {
-    await this.pool.query("DELETE FROM eve_chat_conversations WHERE id = $1", [id]);
+    await this.pool.query("DELETE FROM eve_chat_conversations WHERE id = $1", [
+      id,
+    ]);
   }
 
   async createPendingAction(
@@ -207,7 +231,10 @@ export class EveChatRepository implements OnModuleInit, OnModuleDestroy {
     return this.mapPendingAction(rows[0]);
   }
 
-  async updatePendingActionStatus(id: string, status: Exclude<EvePendingActionStatus, "pending">): Promise<EvePendingAction> {
+  async updatePendingActionStatus(
+    id: string,
+    status: Exclude<EvePendingActionStatus, "pending">,
+  ): Promise<EvePendingAction> {
     const { rows } = await this.pool.query<PendingActionRow>(
       `UPDATE eve_pending_actions
        SET status = $2

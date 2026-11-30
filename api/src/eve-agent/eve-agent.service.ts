@@ -6,6 +6,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
+// biome-ignore syntax/correctness/noTypeOnlyImportAttributes: TypeScript needs this attribute to resolve AI SDK ESM types.
 import type { UIMessage } from "ai" with { "resolution-mode": "import" };
 import type { Request, Response } from "express";
 import { z } from "zod";
@@ -18,7 +19,9 @@ import { DashboardRepository } from "../persistence/dashboard.repository";
 import { getChatGptAccess } from "./eve-auth";
 import { EveChatRepository } from "./eve-chat.repository";
 
-type AiSdkModule = typeof import("ai", { with: { "resolution-mode": "import" } });
+type AiSdkModule = typeof import("ai", { with: {
+  "resolution-mode": "import",
+}});
 
 const defaultModel = process.env.EVE_CHATGPT_MODEL || "gpt-4.1-mini";
 
@@ -63,7 +66,7 @@ function buildSystemPrompt(today: string) {
 }
 
 function serializeMessages(messages: UIMessage[]): EveStoredMessage[] {
-  return messages.map(message => ({
+  return messages.map((message) => ({
     id: message.id || randomUUID(),
     role: message.role,
     parts: (message.parts ?? []) as Record<string, unknown>[],
@@ -75,8 +78,11 @@ function extractLastUserText(messages: UIMessage[]) {
     const message = messages[index];
     if (message.role !== "user") continue;
     const text = message.parts
-      ?.filter((part): part is { type: "text"; text: string } => part.type === "text" && typeof part.text === "string")
-      .map(part => part.text)
+      ?.filter(
+        (part): part is { type: "text"; text: string } =>
+          part.type === "text" && typeof part.text === "string",
+      )
+      .map((part) => part.text)
       .join("\n")
       .trim();
     if (text) return text;
@@ -87,8 +93,10 @@ function extractLastUserText(messages: UIMessage[]) {
 @Injectable()
 export class EveAgentService {
   constructor(
-    @Inject(DashboardRepository) private readonly dashboardRepository: DashboardRepository,
-    @Inject(EveChatRepository) private readonly chatRepository: EveChatRepository,
+    @Inject(DashboardRepository)
+    private readonly dashboardRepository: DashboardRepository,
+    @Inject(EveChatRepository)
+    private readonly chatRepository: EveChatRepository,
   ) {}
 
   private createTools(
@@ -99,26 +107,28 @@ export class EveAgentService {
     const { tool } = aiSdk;
     return {
       consultar_resumo_hoje: tool({
-        description: "Consulta o resumo completo do dia atual: hábitos, materiais de estudo/leitura em andamento e compromissos da agenda.",
+        description:
+          "Consulta o resumo completo do dia atual: hábitos, materiais de estudo/leitura em andamento e compromissos da agenda.",
         inputSchema: z.object({}),
         execute: async () => {
           const today = todayInEve();
-          const date = parseDate(today)!;
+          const date = parseDate(today);
+          if (!date) throw new Error("A data atual da Eve é inválida.");
           const [dashboard, calendar] = await Promise.all([
             this.dashboardRepository.load(),
             getCalendarDay(request, date),
           ]);
           return {
             today,
-            habits: dashboard.habits.map(habit => ({
+            habits: dashboard.habits.map((habit) => ({
               id: habit.id,
               name: habit.name,
               weeklyGoal: habit.weeklyGoal,
               completedToday: habit.completedDates.includes(today),
             })),
             activeLibrary: dashboard.library
-              .filter(item => item.status === "active")
-              .map(item => ({
+              .filter((item) => item.status === "active")
+              .map((item) => ({
                 id: item.id,
                 section: item.section,
                 title: item.title,
@@ -132,9 +142,15 @@ export class EveAgentService {
       }),
 
       consultar_agenda: tool({
-        description: "Consulta os compromissos do Google Calendar para uma data específica (YYYY-MM-DD).",
+        description:
+          "Consulta os compromissos do Google Calendar para uma data específica (YYYY-MM-DD).",
         inputSchema: z.object({
-          date: z.string().optional().describe("Data no formato YYYY-MM-DD. Se omitida, usa a data de hoje."),
+          date: z
+            .string()
+            .optional()
+            .describe(
+              "Data no formato YYYY-MM-DD. Se omitida, usa a data de hoje.",
+            ),
         }),
         execute: async ({ date }) => {
           const targetKey = date ?? todayInEve();
@@ -146,14 +162,15 @@ export class EveAgentService {
       }),
 
       consultar_habitos: tool({
-        description: "Lista todos os hábitos cadastrados, suas metas semanais e datas concluídas.",
+        description:
+          "Lista todos os hábitos cadastrados, suas metas semanais e datas concluídas.",
         inputSchema: z.object({}),
         execute: async () => {
           const today = todayInEve();
           const { habits } = await this.dashboardRepository.load();
           return {
             today,
-            habits: habits.map(habit => ({
+            habits: habits.map((habit) => ({
               ...habit,
               completedToday: habit.completedDates.includes(today),
             })),
@@ -162,20 +179,25 @@ export class EveAgentService {
       }),
 
       consultar_biblioteca: tool({
-        description: "Consulta itens de Estudos e Leitura, incluindo progresso de leitura e notas.",
+        description:
+          "Consulta itens de Estudos e Leitura, incluindo progresso de leitura e notas.",
         inputSchema: z.object({
           section: z.enum(["study", "reading"]).optional(),
           status: z.enum(["planned", "active", "done"]).optional(),
-          query: z.string().optional().describe("Termo opcional para filtrar por título ou autor."),
+          query: z
+            .string()
+            .optional()
+            .describe("Termo opcional para filtrar por título ou autor."),
         }),
         execute: async ({ section, status, query }) => {
           const { library } = await this.dashboardRepository.load();
           const normalized = query?.trim().toLowerCase();
-          const items = library.filter(item => {
+          const items = library.filter((item) => {
             if (section && item.section !== section) return false;
             if (status && item.status !== status) return false;
             if (normalized) {
-              const haystack = `${item.title} ${item.author} ${item.nextAction}`.toLowerCase();
+              const haystack =
+                `${item.title} ${item.author} ${item.nextAction}`.toLowerCase();
               if (!haystack.includes(normalized)) return false;
             }
             return true;
@@ -185,19 +207,25 @@ export class EveAgentService {
       }),
 
       propor_marcar_habito: tool({
-        description: "Propõe marcar ou desmarcar um hábito em uma data (aguarda confirmação do usuário antes de salvar).",
+        description:
+          "Propõe marcar ou desmarcar um hábito em uma data (aguarda confirmação do usuário antes de salvar).",
         inputSchema: z.object({
           habitId: z.string().min(1),
-          day: z.string().optional().describe("Data YYYY-MM-DD (padrão: hoje)."),
+          day: z
+            .string()
+            .optional()
+            .describe("Data YYYY-MM-DD (padrão: hoje)."),
           completed: z.boolean().default(true),
         }),
         execute: async ({ habitId, day, completed }) => {
           const targetDay = day ?? todayInEve();
           if (!parseDate(targetDay) || targetDay > todayInEve()) {
-            return { error: "A data deve ser válida e não pode estar no futuro." };
+            return {
+              error: "A data deve ser válida e não pode estar no futuro.",
+            };
           }
           const { habits } = await this.dashboardRepository.load();
-          const habit = habits.find(item => item.id === habitId);
+          const habit = habits.find((item) => item.id === habitId);
           if (!habit) return { error: "Hábito não encontrado." };
 
           const summary = completed
@@ -207,24 +235,35 @@ export class EveAgentService {
             conversationId,
             "propor_marcar_habito",
             summary,
-            { habitId: habit.id, habitName: habit.name, day: targetDay, completed },
+            {
+              habitId: habit.id,
+              habitName: habit.name,
+              day: targetDay,
+              completed,
+            },
           );
           return { requiresConfirmation: true, action };
         },
       }),
 
       propor_atualizar_progresso_leitura: tool({
-        description: "Propõe atualizar a página atual de um livro em andamento (aguarda confirmação do usuário).",
+        description:
+          "Propõe atualizar a página atual de um livro em andamento (aguarda confirmação do usuário).",
         inputSchema: z.object({
           itemId: z.string().min(1),
           currentPage: z.number().int().min(0),
         }),
         execute: async ({ itemId, currentPage }) => {
           const { library } = await this.dashboardRepository.load();
-          const item = library.find(entry => entry.id === itemId && entry.section === "reading");
+          const item = library.find(
+            (entry) => entry.id === itemId && entry.section === "reading",
+          );
           if (!item) return { error: "Livro não encontrado." };
           if (item.status !== "active" || item.totalPages === null) {
-            return { error: "O livro precisa estar em andamento e ter total de páginas definido." };
+            return {
+              error:
+                "O livro precisa estar em andamento e ter total de páginas definido.",
+            };
           }
           const clamped = Math.min(currentPage, item.totalPages);
           const summary = `Atualizar progresso de "${item.title}" para a página ${clamped} de ${item.totalPages}.`;
@@ -239,7 +278,8 @@ export class EveAgentService {
       }),
 
       propor_adicionar_nota_leitura: tool({
-        description: "Propõe adicionar uma nota de leitura a um livro (aguarda confirmação do usuário).",
+        description:
+          "Propõe adicionar uma nota de leitura a um livro (aguarda confirmação do usuário).",
         inputSchema: z.object({
           itemId: z.string().min(1),
           text: z.string().trim().min(1).max(readingNoteMaxLength),
@@ -249,7 +289,9 @@ export class EveAgentService {
           const targetDate = date ?? todayInEve();
           if (!parseDate(targetDate)) return { error: "Data inválida." };
           const { library } = await this.dashboardRepository.load();
-          const item = library.find(entry => entry.id === itemId && entry.section === "reading");
+          const item = library.find(
+            (entry) => entry.id === itemId && entry.section === "reading",
+          );
           if (!item) return { error: "Livro não encontrado." };
 
           const summary = `Adicionar nota de leitura em "${item.title}" (${targetDate}).`;
@@ -264,10 +306,12 @@ export class EveAgentService {
       }),
 
       propor_criar_item_biblioteca: tool({
-        description: "Propõe criar um novo item em Estudos ou Leitura (aguarda confirmação do usuário).",
+        description:
+          "Propõe criar um novo item em Estudos ou Leitura (aguarda confirmação do usuário).",
         inputSchema: createLibraryPayloadSchema,
-        execute: async input => {
-          const sectionLabel = input.section === "reading" ? "Leitura" : "Estudos";
+        execute: async (input) => {
+          const sectionLabel =
+            input.section === "reading" ? "Leitura" : "Estudos";
           const summary = `Adicionar "${input.title}" em ${sectionLabel}.`;
           const action = await this.chatRepository.createPendingAction(
             conversationId,
@@ -287,19 +331,31 @@ export class EveAgentService {
       throw new ConflictException("Esta ação já foi processada.");
     }
     if (Date.parse(action.expiresAt) <= Date.now()) {
-      await this.chatRepository.updatePendingActionStatus(actionId, "cancelled");
-      throw new ConflictException("Esta proposta expirou. Peça novamente à Eve.");
+      await this.chatRepository.updatePendingActionStatus(
+        actionId,
+        "cancelled",
+      );
+      throw new ConflictException(
+        "Esta proposta expirou. Peça novamente à Eve.",
+      );
     }
 
     switch (action.toolName) {
       case "propor_marcar_habito": {
         const payload = markHabitPayloadSchema.parse(action.payload);
-        await this.dashboardRepository.completeHabit(payload.habitId, payload.day, payload.completed);
+        await this.dashboardRepository.completeHabit(
+          payload.habitId,
+          payload.day,
+          payload.completed,
+        );
         break;
       }
       case "propor_atualizar_progresso_leitura": {
         const payload = updateProgressPayloadSchema.parse(action.payload);
-        await this.dashboardRepository.updateProgress(payload.itemId, payload.currentPage);
+        await this.dashboardRepository.updateProgress(
+          payload.itemId,
+          payload.currentPage,
+        );
         break;
       }
       case "propor_adicionar_nota_leitura": {
@@ -325,7 +381,8 @@ export class EveAgentService {
               author: payload.author,
               isbn: "",
               totalPages: payload.totalPages,
-              currentPage: payload.status === "active" && payload.totalPages ? 0 : null,
+              currentPage:
+                payload.status === "active" && payload.totalPages ? 0 : null,
               startedAt: payload.status === "active" ? todayInEve() : null,
               completedAt: payload.status === "done" ? todayInEve() : null,
               notes: "",
@@ -369,16 +426,28 @@ export class EveAgentService {
       execute: async ({ writer }) => {
         const textId = randomUUID();
         if (normalized.includes("marque") || normalized.includes("marcar")) {
-          const habit = dashboard.habits.find(item => normalized.includes(item.name.toLowerCase())) ?? dashboard.habits[0];
+          const habit =
+            dashboard.habits.find((item) =>
+              normalized.includes(item.name.toLowerCase()),
+            ) ?? dashboard.habits[0];
           if (habit) {
             const toolCallId = randomUUID();
             const action = await this.chatRepository.createPendingAction(
               conversationId,
               "propor_marcar_habito",
               `Marcar o hábito "${habit.name}" como feito em ${today}.`,
-              { habitId: habit.id, habitName: habit.name, day: today, completed: true },
+              {
+                habitId: habit.id,
+                habitName: habit.name,
+                day: today,
+                completed: true,
+              },
             );
-            writer.write({ type: "tool-input-start", toolCallId, toolName: "propor_marcar_habito" });
+            writer.write({
+              type: "tool-input-start",
+              toolCallId,
+              toolName: "propor_marcar_habito",
+            });
             writer.write({
               type: "tool-input-available",
               toolCallId,
@@ -403,30 +472,56 @@ export class EveAgentService {
 
         if (normalized.includes("hábito") || normalized.includes("habito")) {
           const toolCallId = randomUUID();
-          writer.write({ type: "tool-input-start", toolCallId, toolName: "consultar_habitos" });
-          writer.write({ type: "tool-input-available", toolCallId, toolName: "consultar_habitos", input: {} });
+          writer.write({
+            type: "tool-input-start",
+            toolCallId,
+            toolName: "consultar_habitos",
+          });
+          writer.write({
+            type: "tool-input-available",
+            toolCallId,
+            toolName: "consultar_habitos",
+            input: {},
+          });
           writer.write({
             type: "tool-output-available",
             toolCallId,
             output: { today, habits: dashboard.habits },
           });
-          const reply = dashboard.habits.length > 0
-            ? `Seus hábitos cadastrados hoje (${today}) são: ${dashboard.habits.map(item => `**${item.name}**`).join(", ")}.`
-            : "Você ainda não tem hábitos cadastrados.";
+          const reply =
+            dashboard.habits.length > 0
+              ? `Seus hábitos cadastrados hoje (${today}) são: ${dashboard.habits.map((item) => `**${item.name}**`).join(", ")}.`
+              : "Você ainda não tem hábitos cadastrados.";
           writer.write({ type: "text-start", id: textId });
           writer.write({ type: "text-delta", id: textId, delta: reply });
           writer.write({ type: "text-end", id: textId });
           return;
         }
 
-        const calendar = await getCalendarDay(request, parseDate(today)!);
+        const todayDate = parseDate(today);
+        if (!todayDate) throw new Error("A data atual da Eve é inválida.");
+        const calendar = await getCalendarDay(request, todayDate);
         const toolCallId = randomUUID();
-        writer.write({ type: "tool-input-start", toolCallId, toolName: "consultar_resumo_hoje" });
-        writer.write({ type: "tool-input-available", toolCallId, toolName: "consultar_resumo_hoje", input: {} });
+        writer.write({
+          type: "tool-input-start",
+          toolCallId,
+          toolName: "consultar_resumo_hoje",
+        });
+        writer.write({
+          type: "tool-input-available",
+          toolCallId,
+          toolName: "consultar_resumo_hoje",
+          input: {},
+        });
         writer.write({
           type: "tool-output-available",
           toolCallId,
-          output: { today, habitsCount: dashboard.habits.length, libraryCount: dashboard.library.length, calendar },
+          output: {
+            today,
+            habitsCount: dashboard.habits.length,
+            libraryCount: dashboard.library.length,
+            calendar,
+          },
         });
         writer.write({ type: "text-start", id: textId });
         writer.write({
@@ -437,7 +532,10 @@ export class EveAgentService {
         writer.write({ type: "text-end", id: textId });
       },
       onFinish: async ({ messages: finalMessages }) => {
-        await this.chatRepository.saveMessages(conversationId, serializeMessages(finalMessages));
+        await this.chatRepository.saveMessages(
+          conversationId,
+          serializeMessages(finalMessages),
+        );
       },
     });
 
@@ -452,14 +550,22 @@ export class EveAgentService {
   ) {
     const access = await getChatGptAccess(request, response);
     if (access.status !== "connected") {
-      throw new UnauthorizedException("Conecte sua conta ChatGPT em Configurações para conversar com a Eve.");
+      throw new UnauthorizedException(
+        "Conecte sua conta ChatGPT em Configurações para conversar com a Eve.",
+      );
     }
 
     await this.chatRepository.createConversation(conversationId);
     const aiSdk = await import("ai");
 
     if (process.env.EVE_AGENT_PROVIDER === "mock") {
-      await this.streamMockChat(aiSdk, request, response, conversationId, messages);
+      await this.streamMockChat(
+        aiSdk,
+        request,
+        response,
+        conversationId,
+        messages,
+      );
       return;
     }
 
@@ -482,7 +588,10 @@ export class EveAgentService {
     const stream = result.toUIMessageStream({
       originalMessages: messages,
       onFinish: async ({ messages: finalMessages }) => {
-        await this.chatRepository.saveMessages(conversationId, serializeMessages(finalMessages));
+        await this.chatRepository.saveMessages(
+          conversationId,
+          serializeMessages(finalMessages),
+        );
       },
     });
 

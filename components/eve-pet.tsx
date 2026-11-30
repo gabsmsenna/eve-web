@@ -16,7 +16,10 @@ const SHEET_ROWS = 11;
 const CELL_WIDTH = 96;
 const CELL_HEIGHT = 104;
 
-const STATE_CONFIG: Record<EvePetState, { row: number; frames: number; fps: number }> = {
+const STATE_CONFIG: Record<
+  EvePetState,
+  { row: number; frames: number; fps: number }
+> = {
   idle: { row: 0, frames: 6, fps: 6 },
   "running-right": { row: 1, frames: 8, fps: 10 },
   "running-left": { row: 2, frames: 8, fps: 10 },
@@ -52,18 +55,22 @@ export function EvePet({
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const reducedMotion = useReducedMotion();
   const [frame, setFrame] = useState(0);
-  const [lookCell, setLookCell] = useState<{ row: number; col: number } | null>(null);
+  const [lookCell, setLookCell] = useState<{ row: number; col: number } | null>(
+    null,
+  );
 
   const config = STATE_CONFIG[state];
 
   useEffect(() => {
-    setFrame(0);
     if (reducedMotion) return;
-    const interval = window.setInterval(() => {
-      setFrame(current => (current + 1) % config.frames);
-    }, Math.round(1000 / config.fps));
+    const interval = window.setInterval(
+      () => {
+        setFrame((current) => (current + 1) % config.frames);
+      },
+      Math.round(1000 / config.fps),
+    );
     return () => window.clearInterval(interval);
-  }, [config.frames, config.fps, reducedMotion, state]);
+  }, [config.frames, config.fps, reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion || state !== "idle") {
@@ -104,7 +111,11 @@ export function EvePet({
   }, [reducedMotion, state]);
 
   const activeRow = lookCell ? lookCell.row : config.row;
-  const activeCol = lookCell ? lookCell.col : reducedMotion ? 0 : frame % config.frames;
+  const activeCol = lookCell
+    ? lookCell.col
+    : reducedMotion
+      ? 0
+      : frame % config.frames;
 
   return (
     <span

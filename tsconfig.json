@@ -12,5 +12,12 @@
     "skipLibCheck": true,
     "paths": { "@/*": ["./*"] }
   },
-  "include": ["app", "components", "lib", "tests", "playwright.config.ts", "vite.config.mts"]
+  "include": [
+    "app",
+    "components",
+    "lib",
+    "tests",
+    "playwright.config.ts",
+    "vite.config.mts"
+  ]
 }

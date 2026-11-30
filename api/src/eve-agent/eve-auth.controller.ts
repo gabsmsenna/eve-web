@@ -20,7 +20,10 @@ import {
 export class EveAuthController {
   @Get("status")
   @Header("Cache-Control", "no-store")
-  status(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  status(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     return getChatGptConnection(request, response);
   }
 
@@ -49,20 +52,38 @@ export class EveAuthController {
       return;
     }
 
-    const flow = readEveCookie(config, eveFlowCookie, readCookieValue(request, eveFlowCookie), eveFlowSchema);
+    const flow = readEveCookie(
+      config,
+      eveFlowCookie,
+      readCookieValue(request, eveFlowCookie),
+      eveFlowSchema,
+    );
     clearEveCookie(response, eveFlowCookie);
 
     if (error === "access_denied") {
       chatGptSettingsRedirect(response, config, "cancelado");
       return;
     }
-    if (error || !code || !state || !flow || flow.state !== state || flow.expires <= Date.now()) {
+    if (
+      error ||
+      !code ||
+      !state ||
+      !flow ||
+      flow.state !== state ||
+      flow.expires <= Date.now()
+    ) {
       chatGptSettingsRedirect(response, config, "falha");
       return;
     }
 
     try {
-      const connection = await exchangeChatGptCode(config, code, flow.verifier, flow.nonce, issuedClientId);
+      const connection = await exchangeChatGptCode(
+        config,
+        code,
+        flow.verifier,
+        flow.nonce,
+        issuedClientId,
+      );
       if (!connection) {
         chatGptSettingsRedirect(response, config, "falha");
         return;
