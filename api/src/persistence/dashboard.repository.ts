@@ -1,9 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { Pool } from "pg";
 import { todayInEve } from "../../../lib/dates";
 import type { Habit } from "../../../lib/habits";
 import type { LibraryItem, ReadingNote } from "../../../lib/library";
 import { maxCoverBytes, type Dashboard, type LibraryWrite } from "../../../lib/persistence-contract";
+
+import type { Notebook, NotebookWrite } from "../../../lib/studies-contract";
+
+const notebookColumns =
+  "data || jsonb_build_object('id', id, 'version', version, 'openedAt', opened_at) AS notebook";
 
 @Injectable()
 export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
@@ -28,6 +34,12 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
         cover bytea,
         cover_type text
       );
+      CREATE TABLE IF NOT EXISTS eve_study_notebooks (
+        id text PRIMARY KEY,
+        data jsonb NOT NULL,
+        version integer NOT NULL DEFAULT 1,
+        opened_at timestamptz
+      );
     `);
   }
 
@@ -51,6 +63,43 @@ export class DashboardRepository implements OnModuleInit, OnModuleDestroy {
       RETURNING data
     `, [habit.id, habit]);
     return rows[0].data;
+  }
+
+  async listNotebooks() {
+    const { rows } = await this.pool.query<{ notebook: Notebook }>(
+      `SELECT ${notebookColumns} FROM eve_study_notebooks ORDER BY opened_at DESC NULLS LAST, data->>'title', id`,
+    );
+    return rows.map(({ notebook }) => notebook);
+  }
+
+  async createNotebook(data: NotebookWrite) {
+    const { rows } = await this.pool.query<{ notebook: Notebook }>(
+      `INSERT INTO eve_study_notebooks (id, data) VALUES ($1, $2) RETURNING ${notebookColumns}`,
+      [randomUUID(), data],
+    );
+    return rows[0].notebook;
+  }
+
+  async updateNotebook(id: string, version: number, data: NotebookWrite) {
+    const { rows } = await this.pool.query<{ notebook: Notebook }>(
+      `UPDATE eve_study_notebooks SET data = $3, version = version + 1
+       WHERE id = $1 AND version = $2 RETURNING ${notebookColumns}`,
+      [id, version, data],
+    );
+    if (!rows[0])
+      throw new ConflictException(
+        "O caderno mudou em outra aba. Recarregue para tentar novamente.",
+      );
+    return rows[0].notebook;
+  }
+
+  async openNotebook(id: string) {
+    const result = await this.pool.query(
+      "UPDATE eve_study_notebooks SET opened_at = clock_timestamp() WHERE id = $1",
+      [id],
+    );
+    if (!result.rowCount) throw new NotFoundException("Caderno indisponível.");
+    return { id };
   }
 
   async completeHabit(id: string, day: string, completed: boolean) {

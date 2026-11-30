@@ -26,7 +26,9 @@ export const test = base.extend<{ database: void }>({
     async ({}, use) => {
       const pool = new Pool({ connectionString: testDatabaseUrl });
       try {
-        await pool.query("TRUNCATE eve_habits, eve_library RESTART IDENTITY");
+        await pool.query(
+          "TRUNCATE eve_habits, eve_library, eve_study_notebooks RESTART IDENTITY",
+        );
         await pool.query(`
         DO $$
         BEGIN

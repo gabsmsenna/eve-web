@@ -21,7 +21,7 @@ A Eve é o painel pessoal privado de um único usuário. Reúne compromissos, fi
 | Hoje | `/` | Ver próximos compromissos, prioridades e atividades que pedem ação hoje. |
 | Agenda | `/agenda` | Consultar compromissos por dia e semana. |
 | Finanças | `/financas` | Consultar receitas, despesas e categorias por período com dados do Securo. |
-| Estudos | `/estudos` | Organizar cursos e materiais por tema, registrar sessões, acompanhar progresso e definir a próxima ação. |
+| Estudos | `/estudos` | Organizar materiais e notas do Obsidian em cadernos, editar as notas no vault e definir a próxima ação de estudo. |
 | Leitura | `/leitura` | Gerenciar a fila de leitura, os livros em andamento e o histórico de leituras concluídas. |
 | Hábitos | `/habitos` | Definir frequência, registrar realizações e consultar o histórico. |
 | Configurações | `/configuracoes` | Gerenciar integrações, incluindo a conexão de leitura com o Google Calendar. |

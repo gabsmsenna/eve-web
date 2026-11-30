@@ -13,17 +13,21 @@ import {
   LocalDashboardGuard,
 } from "./persistence/dashboard.controller";
 import { DashboardRepository } from "./persistence/dashboard.repository";
+import { StudiesController } from "./studies/studies.controller";
+import { StudyVault } from "./studies/study-vault.service";
 
 @Module({
   controllers: [
     GoogleCalendarController,
     DashboardController,
+    StudiesController,
     EveAuthController,
     EveAgentController,
   ],
   providers: [
     DashboardRepository,
     LocalDashboardGuard,
+    StudyVault,
     EveChatRepository,
     EveAgentService,
     EveVoiceService,

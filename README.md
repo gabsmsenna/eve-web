@@ -2,6 +2,14 @@
 
 Painel pessoal em React 19, Vite, TypeScript e shadcn/ui, com uma API NestJS. A primeira versão local inclui Hoje, navegação semanal da Agenda e listas de Estudos e Leitura.
 
+## Cadernos de estudo e Obsidian
+
+Defina `EVE_OBSIDIAN_VAULT_PATH` em `.env.local` com o caminho absoluto do vault e reinicie a API. Use aspas quando o caminho tiver espaços, como em `EVE_OBSIDIAN_VAULT_PATH="/home/usuario/Documents/Second Brain"`. A API precisa de acesso de leitura e escrita ao diretório.
+
+Em **Estudos**, crie um caderno e vincule materiais do Eve, links externos e notas do vault. A Eve salva novas notas e edições diretamente em Markdown. Ao detectar uma alteração feita após a abertura da nota, mantém o rascunho na tela e mostra a versão do vault para comparação. Use **Religar nota** quando um arquivo vinculado mudar de lugar e **Abrir no Obsidian** em um dispositivo com o vault registrado no aplicativo.
+
+O PostgreSQL guarda os cadernos, os vínculos e a última abertura. Para fazer backup do conteúdo das notas, inclua também o diretório do vault.
+
 ## Rodar localmente
 
 Use Node.js 24 ou posterior e pnpm. Instale as dependências com `pnpm install --frozen-lockfile` no diretório raiz.

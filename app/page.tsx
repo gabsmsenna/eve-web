@@ -6,12 +6,14 @@ import { TodayHabits } from "@/components/today-habits";
 import { WeekStrip } from "@/components/week-strip";
 import { formatDate, todayInEve } from "@/lib/dates";
 import { useCalendarDay } from "@/lib/google-calendar";
+import { useLastNotebook } from "@/lib/studies";
 
 export default function TodayPage() {
   const now = new Date();
   const today = todayInEve(now);
   const date = new Date(today + "T12:00:00Z");
   const calendar = useCalendarDay(today);
+  const notebook = useLastNotebook();
 
   return (
     <div className="space-y-7">
@@ -38,11 +40,11 @@ export default function TodayPage() {
             <CalendarEvents calendar={calendar} day={today} upcomingFrom={now} />
           </div>
         </section>
-        <TodayLibrary />
+        <TodayLibrary notebook={notebook} />
       </div>
 
       <TodayHabits day={today} />
-      <EveNote />
+      <EveNote notebook={notebook} />
     </div>
   );
 }

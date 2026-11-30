@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { BookOpen, GraduationCap, Pencil, Plus, Search, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -576,7 +576,15 @@ export function ReadingProgress({ item }: { item: LibraryItem }) {
   </div>;
 }
 
-export function LibraryView({ section, selectedId }: { section: LibrarySection; selectedId?: string }) {
+export function LibraryView({
+  section,
+  selectedId,
+  children,
+}: {
+  section: LibrarySection;
+  selectedId?: string;
+  children?: ReactNode;
+}) {
   const [filter, setFilter] = useState<"all" | LibraryItem["status"]>("all");
   const { title, subtitle, singular } = sections[section];
   const items = useLibrary().filter(item => item.section === section).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -591,9 +599,11 @@ export function LibraryView({ section, selectedId }: { section: LibrarySection; 
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[2rem] font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{subtitle}</p></div>
+        <div><h1 className="text-[2rem] font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{children ? "Organize cadernos e acompanhe seus materiais de estudo." : subtitle}</p></div>
         <ItemEditor section={section} />
       </header>
+      {children}
+      {children && <h2 className="text-lg font-semibold tracking-tight">Materiais de estudo</h2>}
       {items.length ? <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
         {([ ["all", `Todos (${items.length})`], ...Object.entries(statuses).map(([id, label]) => [id, `${label} (${items.filter(item => item.status === id).length})`]) ] as [typeof filter, string][]).map(([id, label]) => <Button key={id} variant="outline" aria-pressed={filter === id} className="aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={() => setFilter(id)}>{label}</Button>)}
       </div> : null}
